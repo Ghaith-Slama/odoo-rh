@@ -1,0 +1,1015 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ========================================================= -->
+    <!-- MAIN HR DASHBOARD -->
+    <!-- ========================================================= -->
+
+    <template id="dashboard_template" name="HR Management Dashboard">
+        <t t-call="web.layout">
+            <t t-set="head">
+                <style>
+                    body {
+                        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+                        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                        margin: 0;
+                    }
+
+                    .hr-navbar {
+                        position: relative;
+                        z-index: 1000;
+                        display: flex;
+                        flex-wrap: wrap;
+                        align-items: center;
+                        gap: 10px;
+                        width: calc(100% - 40px);
+                        max-width: 1356px;
+                        margin: 20px auto 30px;
+                        padding: 16px 22px;
+                        background: #172554;
+                        border-radius: 14px;
+                        box-shadow: 0 8px 25px rgba(0,0,0,.20);
+                    }
+
+                    .hr-brand {
+                        color: #ffffff;
+                        font-size: 19px;
+                        font-weight: 800;
+                        margin-right: 20px;
+                        white-space: nowrap;
+                    }
+
+                    .hr-nav-link {
+                        display: inline-block;
+                        color: #cbd5e1 !important;
+                        text-decoration: none !important;
+                        padding: 10px 13px;
+                        border-radius: 8px;
+                        font-size: 13px;
+                        font-weight: 600;
+                        white-space: nowrap;
+                    }
+
+                    .hr-nav-link:hover,
+                    .hr-nav-link.active {
+                        background: #3b82f6;
+                        color: #ffffff !important;
+                        text-decoration: none !important;
+                    }
+
+                    @media (max-width: 700px) {
+                        .hr-navbar {
+                            gap: 6px;
+                            padding: 12px;
+                        }
+
+                        .hr-brand {
+                            width: 100%;
+                            margin-bottom: 8px;
+                        }
+                    }
+
+                    .o_content {
+                        padding: 20px !important;
+                    }
+
+                    .dashboard-header {
+                        text-align: center;
+                        background: rgba(255,255,255,0.1);
+                        border-radius: 20px;
+                        padding: 40px;
+                        margin: 0 auto 40px;
+                        max-width: 1200px;
+                        box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+                        backdrop-filter: blur(10px);
+                    }
+
+                    .dashboard-header h1 {
+                        color: white;
+                        font-size: 48px;
+                        font-weight: 900;
+                        margin: 0 0 15px 0;
+                        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+                    }
+
+                    .dashboard-header p {
+                        color: white;
+                        font-size: 20px;
+                        margin: 0;
+                        opacity: 0.95;
+                        font-weight: 500;
+                    }
+
+                    .kpi-grid {
+                        max-width: 1200px;
+                        margin: 0 auto 40px;
+                        display: grid;
+                        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+                        gap: 20px;
+                    }
+
+                    .kpi-card {
+                        border-radius: 20px;
+                        padding: 40px 30px;
+                        text-align: center;
+                        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+                        transition: all 0.3s ease;
+                        cursor: pointer;
+                        position: relative;
+                        overflow: hidden;
+                        animation: fadeIn 0.6s ease-out backwards;
+                    }
+
+                    .kpi-card::before {
+                        content: '';
+                        position: absolute;
+                        top: 0;
+                        left: 0;
+                        right: 0;
+                        bottom: 0;
+                        background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%);
+                        pointer-events: none;
+                    }
+
+                    .kpi-card:hover {
+                        transform: translateY(-10px) scale(1.02);
+                        box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+                    }
+
+                    .kpi-icon {
+                        font-size: 60px;
+                        margin-bottom: 15px;
+                        filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.3));
+                        position: relative;
+                        z-index: 1;
+                    }
+
+                    .kpi-value {
+                        font-size: 56px;
+                        font-weight: 900;
+                        color: white;
+                        margin-bottom: 10px;
+                        line-height: 1;
+                        text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+                        position: relative;
+                        z-index: 1;
+                    }
+
+                    .kpi-label {
+                        font-size: 16px;
+                        color: rgba(255,255,255,0.95);
+                        text-transform: uppercase;
+                        font-weight: 600;
+                        letter-spacing: 1px;
+                        position: relative;
+                        z-index: 1;
+                    }
+
+                    .quick-actions {
+                        max-width: 1200px;
+                        margin: 0 auto;
+                        display: grid;
+                        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+                        gap: 15px;
+                    }
+
+                    .action-btn {
+                        text-decoration: none;
+                        background: white;
+                        padding: 20px;
+                        border-radius: 15px;
+                        text-align: center;
+                        box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+                        transition: all 0.3s;
+                        display: block;
+                    }
+
+                    .action-btn:hover {
+                        transform: scale(1.05);
+                        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+                        text-decoration: none;
+                    }
+
+                    .action-icon {
+                        font-size: 24px;
+                        margin-bottom: 8px;
+                    }
+
+                    .action-text {
+                        color: #2c3e50;
+                        font-weight: 700;
+                        font-size: 15px;
+                    }
+
+                    .footer {
+                        text-align: center;
+                        color: white;
+                        opacity: 0.9;
+                        margin-top: 40px;
+                        font-size: 14px;
+                    }
+
+                    @keyframes fadeIn {
+                        from {
+                            opacity: 0;
+                            transform: translateY(20px);
+                        }
+                        to {
+                            opacity: 1;
+                            transform: translateY(0);
+                        }
+                    }
+
+                    .kpi-card:nth-child(1) { animation-delay: 0.1s; }
+                    .kpi-card:nth-child(2) { animation-delay: 0.2s; }
+                    .kpi-card:nth-child(3) { animation-delay: 0.3s; }
+                    .kpi-card:nth-child(4) { animation-delay: 0.4s; }
+                    .kpi-card:nth-child(5) { animation-delay: 0.5s; }
+                    .kpi-card:nth-child(6) { animation-delay: 0.6s; }
+                    .kpi-card:nth-child(7) { animation-delay: 0.7s; }
+                    .kpi-card:nth-child(8) { animation-delay: 0.8s; }
+                </style>
+            </t>
+
+            <div class="container-fluid">
+
+                <!-- Main Navigation -->
+                <nav class="hr-navbar">
+                    <span class="hr-brand">HR MANAGEMENT</span>
+                    <a href="/hr_management/dashboard" class="hr-nav-link active">Dashboard</a>
+                    <a href="/hr_management/employees" class="hr-nav-link">Employees</a>
+                    <a href="/hr_management/departments" class="hr-nav-link">Departments</a>
+                    <a href="/hr_management/contracts" class="hr-nav-link">Contracts</a>
+                    <a href="/hr_management/skills" class="hr-nav-link">Skills</a>
+                    <a href="/hr_management/leaves" class="hr-nav-link">Time Off</a>
+                    <a href="/hr_management/attendance" class="hr-nav-link">Attendance</a>
+                    <a href="/hr_management/trainings" class="hr-nav-link">Training</a>
+                </nav>
+
+                <!-- Dashboard Header -->
+                <div class="dashboard-header">
+                    <h1>📊 HR DASHBOARD</h1>
+                    <p>Tableau de Bord RH - Analyse en Temps Réel</p>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="kpi-grid">
+
+                    <div class="kpi-card" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                        <div class="kpi-icon">👥</div>
+                        <div class="kpi-value"><t t-esc="total_employees"/></div>
+                        <div class="kpi-label">TOTAL EMPLOYÉS</div>
+                    </div>
+
+                    <div class="kpi-card" style="background: linear-gradient(135deg, #2ecc71, #27ae60);">
+                        <div class="kpi-icon">✅</div>
+                        <div class="kpi-value"><t t-esc="active_employees"/></div>
+                        <div class="kpi-label">ACTIFS</div>
+                    </div>
+
+                    <div class="kpi-card" style="background: linear-gradient(135deg, #3498db, #2980b9);">
+                        <div class="kpi-icon">🏢</div>
+                        <div class="kpi-value"><t t-esc="departments"/></div>
+                        <div class="kpi-label">DÉPARTEMENTS</div>
+                    </div>
+
+                    <div class="kpi-card" style="background: linear-gradient(135deg, #f39c12, #e67e22);">
+                        <div class="kpi-icon">📅</div>
+                        <div class="kpi-value"><t t-esc="approved_leaves"/></div>
+                        <div class="kpi-label">CONGÉS</div>
+                    </div>
+
+                    <div class="kpi-card" style="background: linear-gradient(135deg, #ffc107, #ff9800);">
+                        <div class="kpi-icon">🏖️</div>
+                        <div class="kpi-value"><t t-esc="on_leave"/></div>
+                        <div class="kpi-label">EN CONGÉ</div>
+                    </div>
+
+                    <div class="kpi-card" style="background: linear-gradient(135deg, #e74c3c, #c0392b);">
+                        <div class="kpi-icon">❌</div>
+                        <div class="kpi-value"><t t-esc="inactive"/></div>
+                        <div class="kpi-label">INACTIFS</div>
+                    </div>
+
+                    <div class="kpi-card" style="background: linear-gradient(135deg, #9b59b6, #8e44ad);">
+                        <div class="kpi-icon">📋</div>
+                        <div class="kpi-value"><t t-esc="attendance_count"/></div>
+                        <div class="kpi-label">PRÉSENCES</div>
+                    </div>
+
+                    <div class="kpi-card" style="background: linear-gradient(135deg, #1abc9c, #16a085);">
+                        <div class="kpi-icon">⏰</div>
+                        <div class="kpi-value"><t t-esc="total_hours"/></div>
+                        <div class="kpi-label">HEURES</div>
+                    </div>
+
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+
+                    <a href="/hr_management/employees" class="action-btn">
+                        <div class="action-icon">👥</div>
+                        <div class="action-text">Voir Employés</div>
+                    </a>
+
+                    <a href="/hr_management/departments" class="action-btn">
+                        <div class="action-icon">🏢</div>
+                        <div class="action-text">Départements</div>
+                    </a>
+
+                    <a href="/hr_management/leaves" class="action-btn">
+                        <div class="action-icon">📅</div>
+                        <div class="action-text">Congés</div>
+                    </a>
+
+                    <a href="/hr_management/attendance" class="action-btn">
+                        <div class="action-icon">⏰</div>
+                        <div class="action-text">Présences</div>
+                    </a>
+
+                </div>
+
+                <!-- Footer -->
+                <div class="footer">
+                    <p>© 2026 Système RH | Powered by Odoo 17</p>
+                    <p style="margin-top: 10px; opacity: 0.8;">
+                        Dernière mise à jour:
+                        <t t-esc="last_update"/>
+                    </p>
+                </div>
+
+            </div>
+        </t>
+    </template>
+
+
+    <!-- ========================================================= -->
+    <!-- SHARED HR SECTION TEMPLATE -->
+    <!-- ========================================================= -->
+
+    <template id="dashboard_section_template" name="HR Management Section">
+        <t t-call="web.layout">
+
+            <t t-set="head">
+                <style>
+                    body {
+                        background: #f4f6fb;
+                        font-family: 'Segoe UI', Arial, sans-serif;
+                    }
+
+                    .hr-app {
+                        max-width: 1400px;
+                        margin: 30px auto;
+                        padding: 0 25px;
+                    }
+
+                    .hr-navbar {
+                        background: #172554;
+                        padding: 15px 22px;
+                        border-radius: 14px;
+                        display: flex;
+                        flex-wrap: wrap;
+                        align-items: center;
+                        gap: 10px;
+                        box-shadow: 0 8px 25px rgba(0,0,0,.12);
+                        margin-bottom: 28px;
+                    }
+
+                    .hr-brand {
+                        color: white;
+                        font-size: 19px;
+                        font-weight: 800;
+                        margin-right: 20px;
+                        white-space: nowrap;
+                    }
+
+                    .hr-nav-link {
+                        color: #cbd5e1 !important;
+                        text-decoration: none !important;
+                        padding: 10px 13px;
+                        border-radius: 8px;
+                        font-size: 13px;
+                        font-weight: 600;
+                        white-space: nowrap;
+                    }
+
+                    .hr-nav-link:hover,
+                    .hr-nav-link.active {
+                        background: #3b82f6;
+                        color: white !important;
+                    }
+
+                    .hr-page-header {
+                        background: white;
+                        padding: 28px;
+                        border-radius: 14px;
+                        margin-bottom: 22px;
+                        box-shadow: 0 3px 15px rgba(15,23,42,.05);
+                    }
+
+                    .hr-page-header h1 {
+                        color: #172554;
+                        font-size: 28px;
+                        font-weight: 800;
+                        margin: 0 0 8px;
+                    }
+
+                    .hr-page-header p {
+                        color: #64748b;
+                        margin: 0;
+                    }
+
+                    .hr-toolbar {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        flex-wrap: wrap;
+                        gap: 15px;
+                        margin-bottom: 20px;
+                        background: white;
+                        padding: 22px;
+                        border-radius: 14px;
+                        box-shadow: 0 3px 15px rgba(15,23,42,.05);
+                    }
+
+                    .hr-toolbar h2 {
+                        color: #172554;
+                        font-size: 20px;
+                        font-weight: 800;
+                        margin: 0;
+                    }
+
+                    .hr-toolbar p {
+                        color: #64748b;
+                        margin: 5px 0 0;
+                        font-size: 13px;
+                    }
+
+                    .hr-toolbar-actions {
+                        display: flex;
+                        gap: 10px;
+                        flex-wrap: wrap;
+                    }
+
+                    .hr-btn {
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        padding: 11px 18px;
+                        border-radius: 8px;
+                        font-size: 13px;
+                        font-weight: 700;
+                        text-decoration: none !important;
+                        transition: all .2s ease;
+                    }
+
+                    .hr-btn-primary {
+                        background: #2563eb;
+                        color: white !important;
+                    }
+
+                    .hr-btn-primary:hover {
+                        background: #1d4ed8;
+                        color: white !important;
+                    }
+
+                    .hr-btn-secondary {
+                        background: #e2e8f0;
+                        color: #334155 !important;
+                    }
+
+                    .hr-btn-secondary:hover {
+                        background: #cbd5e1;
+                        color: #172554 !important;
+                    }
+
+                    .hr-table-card {
+                        background: white;
+                        padding: 22px;
+                        border-radius: 14px;
+                        border: 1px solid #e2e8f0;
+                        box-shadow: 0 3px 15px rgba(15,23,42,.05);
+                        overflow-x: auto;
+                    }
+
+                    .hr-count {
+                        color: #64748b;
+                        font-size: 13px;
+                        margin-bottom: 18px;
+                    }
+
+                    .hr-table {
+                        width: 100%;
+                        min-width: 750px;
+                        border-collapse: collapse;
+                    }
+
+                    .hr-table th {
+                        background: #f1f5f9;
+                        color: #475569;
+                        text-align: left;
+                        padding: 15px;
+                        font-size: 12px;
+                        text-transform: uppercase;
+                        letter-spacing: .5px;
+                        white-space: nowrap;
+                    }
+
+                    .hr-table td {
+                        padding: 15px;
+                        border-bottom: 1px solid #e2e8f0;
+                        color: #334155;
+                        font-size: 14px;
+                        vertical-align: middle;
+                    }
+
+                    .hr-table tbody tr {
+                        transition: background .2s ease;
+                    }
+
+                    .hr-table tbody tr:hover td {
+                        background: #f8fafc;
+                    }
+
+                    .hr-row-action {
+                        display: inline-block;
+                        padding: 7px 12px;
+                        border-radius: 7px;
+                        background: #eff6ff;
+                        color: #1d4ed8 !important;
+                        font-size: 12px;
+                        font-weight: 700;
+                        text-decoration: none !important;
+                        white-space: nowrap;
+                        cursor: pointer;
+                    }
+
+                    .hr-row-action:hover {
+                        background: #dbeafe;
+                    }
+
+                    .hr-empty {
+                        text-align: center;
+                        padding: 35px !important;
+                        color: #94a3b8 !important;
+                    }
+
+                    @media(max-width: 700px) {
+                        .hr-app {
+                            padding: 0 10px;
+                        }
+
+                        .hr-brand {
+                            width: 100%;
+                            margin-bottom: 5px;
+                        }
+
+                        .hr-navbar {
+                            gap: 6px;
+                            padding: 12px;
+                        }
+
+                        .hr-toolbar {
+                            align-items: flex-start;
+                        }
+                    }
+                </style>
+            </t>
+
+            <div class="hr-app">
+
+                <!-- Navigation -->
+                <nav class="hr-navbar">
+                    <span class="hr-brand">HR MANAGEMENT</span>
+
+                    <a href="/hr_management/dashboard"
+                       class="hr-nav-link">
+                        Dashboard
+                    </a>
+
+                    <a href="/hr_management/employees"
+                       t-att-class="'hr-nav-link active' if section == 'employees' else 'hr-nav-link'">
+                        Employees
+                    </a>
+
+                    <a href="/hr_management/departments"
+                       t-att-class="'hr-nav-link active' if section == 'departments' else 'hr-nav-link'">
+                        Departments
+                    </a>
+
+                    <a href="/hr_management/contracts"
+                       t-att-class="'hr-nav-link active' if section == 'contracts' else 'hr-nav-link'">
+                        Contracts
+                    </a>
+
+                    <a href="/hr_management/skills"
+                       t-att-class="'hr-nav-link active' if section == 'skills' else 'hr-nav-link'">
+                        Skills
+                    </a>
+
+                    <a href="/hr_management/leaves"
+                       t-att-class="'hr-nav-link active' if section == 'leaves' else 'hr-nav-link'">
+                        Time Off
+                    </a>
+
+                    $1
+                    <a href="/hr_management/trainings"
+                       t-att-class="'hr-nav-link active' if section == 'trainings' else 'hr-nav-link'">
+                        Training
+                    </a>
+                </nav>
+
+                <!-- Page Header -->
+                <section class="hr-page-header">
+                    <h1><t t-esc="page_title"/></h1>
+                    <p><t t-esc="page_subtitle"/></p>
+                </section>
+
+                <!-- Toolbar -->
+                <div class="hr-toolbar">
+
+                    <div>
+                        <h2>
+                            <t t-esc="page_title"/> Directory
+                        </h2>
+                        <p>Manage and review your records</p>
+                    </div>
+
+                    <div class="hr-toolbar-actions">
+
+                        <!-- Custom Department Creation -->
+                        <a t-if="section == 'departments'"
+                           href="/hr_management/departments/form"
+                           class="hr-btn hr-btn-primary">
+                            + Create New
+                        </a>
+
+                        <!-- Standard Odoo Creation for Other Sections -->
+                        <a t-elif="action_id"
+                           t-att-href="'/web#action=%s&amp;view_type=form' % action_id"
+                           class="hr-btn hr-btn-primary">
+                            + Create New
+                        </a>
+
+                        <a t-if="action_id"
+                           t-att-href="'/web#action=%s' % action_id"
+                           class="hr-btn hr-btn-secondary">
+                            Manage Records
+                        </a>
+
+                    </div>
+                </div>
+
+                <!-- Records Table -->
+                <section class="hr-table-card">
+
+                    <div class="hr-count">
+                        Total records:
+                        <strong><t t-esc="total_records"/></strong>
+                        <span style="float:right;">Maximum 100 records</span>
+                    </div>
+
+                    <table class="hr-table">
+
+                        <thead>
+                            <tr>
+                                <th t-foreach="fields" t-as="field">
+                                    <t t-esc="field.replace('_', ' ').title()"/>
+                                </th>
+
+                                <th style="text-align:center;">
+                                    Actions
+                                </th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr t-foreach="records" t-as="record">
+
+                                <td t-foreach="fields" t-as="field">
+                                    <t t-esc="record.get(field) or '-'"/>
+                                </td>
+
+                                <td style="text-align:center; white-space:nowrap;">
+
+                                    <!-- Custom Department Edit -->
+                                    <a t-if="section == 'departments'"
+                                       t-att-href="'/hr_management/departments/form?department_id=%s' % record.get('id')"
+                                       class="hr-row-action">
+                                        View / Edit
+                                    </a>
+
+                                    <!-- Standard Odoo Edit for Other Sections -->
+                                    <a t-else=""
+                                       t-att-href="'/web#id=%s&amp;model=%s&amp;view_type=form' % (record.get('id'), model_name)"
+                                       class="hr-row-action">
+                                        View / Edit
+                                    </a>
+
+                                    <!-- Delete -->
+                                    <form t-att-action="'/hr_management/%s/delete' % section"
+                                          method="post"
+                                          style="display:inline-block; margin-left:6px;"
+                                          onsubmit="return confirm('Are you sure you want to delete this record?');">
+
+                                        <input type="hidden"
+                                               name="csrf_token"
+                                               t-att-value="request.csrf_token()"/>
+
+                                        <input type="hidden"
+                                               name="record_id"
+                                               t-att-value="record.get('id')"/>
+
+                                        <button type="submit"
+                                                class="hr-row-action"
+                                                style="border:0; background:#fee2e2; color:#b91c1c; cursor:pointer;">
+                                            Delete
+                                        </button>
+
+                                    </form>
+
+                                </td>
+                            </tr>
+
+                            <tr t-if="not records">
+                                <td t-att-colspan="len(fields) + 1"
+                                    class="hr-empty">
+                                    No records found.
+                                </td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+
+                </section>
+
+            </div>
+        </t>
+    </template>
+
+
+    <!-- ========================================================= -->
+    <!-- DEPARTMENT CREATE / EDIT FORM -->
+    <!-- ========================================================= -->
+
+    <template id="department_form_template" name="Department Form">
+        <t t-call="web.layout">
+
+            <t t-set="head">
+                <style>
+                    body {
+                        background: #f1f5f9;
+                        font-family: 'Segoe UI', Arial, sans-serif;
+                    }
+
+                    .dept-container {
+                        max-width: 900px;
+                        margin: 45px auto;
+                        padding: 0 20px;
+                    }
+
+                    .dept-card {
+                        background: white;
+                        border-radius: 16px;
+                        padding: 35px;
+                        box-shadow: 0 8px 30px rgba(15,23,42,.08);
+                    }
+
+                    .dept-title {
+                        color: #172554;
+                        font-size: 28px;
+                        font-weight: 800;
+                        margin-bottom: 8px;
+                    }
+
+                    .dept-subtitle {
+                        color: #64748b;
+                        margin-bottom: 30px;
+                    }
+
+                    .dept-field {
+                        margin-bottom: 23px;
+                    }
+
+                    .dept-field label {
+                        display: block;
+                        font-weight: 700;
+                        color: #334155;
+                        margin-bottom: 9px;
+                    }
+
+                    .dept-field input,
+                    .dept-field select {
+                        width: 100%;
+                        padding: 13px;
+                        border: 1px solid #cbd5e1;
+                        border-radius: 9px;
+                        background: white;
+                        box-sizing: border-box;
+                        font-size: 14px;
+                    }
+
+                    .dept-field input:focus,
+                    .dept-field select:focus {
+                        outline: none;
+                        border-color: #2563eb;
+                        box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+                    }
+
+                    .dept-actions {
+                        display: flex;
+                        justify-content: space-between;
+                        gap: 12px;
+                        flex-wrap: wrap;
+                        margin-top: 32px;
+                        padding-top: 25px;
+                        border-top: 1px solid #e2e8f0;
+                    }
+
+                    .dept-btn {
+                        display: inline-block;
+                        border: none;
+                        border-radius: 9px;
+                        padding: 12px 22px;
+                        font-weight: 700;
+                        text-decoration: none !important;
+                        cursor: pointer;
+                        font-size: 14px;
+                    }
+
+                    .dept-back {
+                        background: #e2e8f0;
+                        color: #334155 !important;
+                    }
+
+                    .dept-save {
+                        background: #2563eb;
+                        color: white;
+                    }
+
+                    .dept-save:hover {
+                        background: #1d4ed8;
+                    }
+
+                    .dept-cancel {
+                        background: #f1f5f9;
+                        color: #475569 !important;
+                    }
+
+                    .dept-error {
+                        background: #fee2e2;
+                        color: #991b1b;
+                        border-radius: 8px;
+                        padding: 12px;
+                        margin-bottom: 20px;
+                    }
+
+                    @media(max-width: 600px) {
+                        .dept-card {
+                            padding: 22px;
+                        }
+
+                        .dept-actions {
+                            flex-direction: column;
+                        }
+
+                        .dept-actions > div {
+                            display: flex;
+                            flex-direction: column;
+                            gap: 10px;
+                        }
+
+                        .dept-btn {
+                            text-align: center;
+                        }
+                    }
+                </style>
+            </t>
+
+            <div class="dept-container">
+                <div class="dept-card">
+
+                    <div class="dept-title">
+                        <t t-if="is_edit">Edit Department</t>
+                        <t t-else="">Create Department</t>
+                    </div>
+
+                    <p class="dept-subtitle">
+                        Configure department information and management.
+                    </p>
+
+                    <!-- Error Message -->
+                    <div t-if="request.params.get('error')"
+                         class="dept-error">
+
+                        <t t-if="request.params.get('error') == 'required'">
+                            Department name is required.
+                        </t>
+
+                        <t t-else="">
+                            Invalid form data. Please check your entries.
+                        </t>
+
+                    </div>
+
+                    <!-- Department Form -->
+                    <form action="/hr_management/departments/save"
+                          method="post">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               t-att-value="request.csrf_token()"/>
+
+                        <input type="hidden"
+                               name="department_id"
+                               t-att-value="department.id if department else ''"/>
+
+                        <!-- Department Name -->
+                        <div class="dept-field">
+                            <label for="department_name">
+                                Department Name *
+                            </label>
+
+                            <input id="department_name"
+                                   type="text"
+                                   name="name"
+                                   required="required"
+                                   placeholder="Enter department name"
+                                   t-att-value="department.name if department else ''"/>
+                        </div>
+
+                        <!-- Department Manager -->
+                        <div class="dept-field">
+                            <label for="department_manager">
+                                Department Manager
+                            </label>
+
+                            <select id="department_manager"
+                                    name="manager_id">
+
+                                <option value="">Select a manager</option>
+
+                                <t t-foreach="employees" t-as="employee">
+                                    <option t-att-value="employee.id"
+                                            t-att-selected="department and department.manager_id.id == employee.id">
+                                        <t t-esc="employee.name"/>
+                                    </option>
+                                </t>
+
+                            </select>
+                        </div>
+
+                        <!-- Company -->
+                        <div class="dept-field">
+                            <label for="department_company">
+                                Company
+                            </label>
+
+                            <select id="department_company"
+                                    name="company_id">
+
+                                <option value="">Select a company</option>
+
+                                <t t-foreach="companies" t-as="company">
+                                    <option t-att-value="company.id"
+                                            t-att-selected="department and department.company_id.id == company.id">
+                                        <t t-esc="company.name"/>
+                                    </option>
+                                </t>
+
+                            </select>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="dept-actions">
+
+                            <a href="/hr_management/departments"
+                               class="dept-btn dept-back">
+                                ← Back to Departments
+                            </a>
+
+                            <div>
+                                <a href="/hr_management/departments"
+                                   class="dept-btn dept-cancel">
+                                    Cancel
+                                </a>
+
+                                <button type="submit"
+                                        class="dept-btn dept-save">
+                                    Save Department
+                                </button>
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </t>
+    </template>
+
+</odoo>

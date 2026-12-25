@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ========================================== -->
+    <!-- PROJECT VIEWS -->
+    <!-- ========================================== -->
+    
+    <record id="view_project_custom_tree" model="ir.ui.view">
+        <field name="name">project.project.custom.tree</field>
+        <field name="model">project.project.custom</field>
+        <field name="arch" type="xml">
+            <tree string="Projects" decoration-info="state=='planning'" 
+                  decoration-primary="state=='in_progress'" decoration-success="state=='completed'">
+                <field name="name"/>
+                <field name="manager_id" widget="many2one_avatar_user"/>
+                <field name="department_id"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="priority" widget="priority"/>
+                <field name="task_count"/>
+                <field name="total_progress" widget="progressbar"/>
+                <field name="state" widget="badge" 
+                       decoration-info="state == 'planning'"
+                       decoration-primary="state == 'in_progress'"
+                       decoration-success="state == 'completed'"
+                       decoration-muted="state == 'draft'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_project_custom_form" model="ir.ui.view">
+        <field name="name">project.project.custom.form</field>
+        <field name="model">project.project.custom</field>
+        <field name="arch" type="xml">
+            <form string="Project">
+                <header>
+                    <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_tasks" type="object" 
+                                class="oe_stat_button" icon="fa-tasks">
+                            <field name="task_count" widget="statinfo" string="Tasks"/>
+                        </button>
+                        <button name="action_view_resource_needs" type="object" 
+                                class="oe_stat_button" icon="fa-users">
+                            <field name="resource_need_count" widget="statinfo" string="Resource Needs"/>
+                        </button>
+                        <button name="action_view_assignments" type="object" 
+                                class="oe_stat_button" icon="fa-user-plus">
+                            <field name="assignment_count" widget="statinfo" string="Assignments"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" 
+                            attrs="{'invisible': [('active', '=', True)]}"/>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Project Name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="manager_id" widget="many2one_avatar_user"/>
+                            <field name="department_id"/>
+                            <field name="priority" widget="priority"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="total_estimated_hours" widget="float_time"/>
+                            <field name="total_progress" widget="progressbar"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description" placeholder="Project description..."/>
+                    </group>
+                    <notebook>
+                        <page string="Tasks" name="tasks">
+                            <field name="task_ids">
+                                <tree decoration-danger="priority=='3'" decoration-warning="priority=='2'">
+                                    <field name="name"/>
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
+                                    <field name="priority" widget="priority"/>
+                                    <field name="estimated_hours" widget="float_time"/>
+                                    <field name="required_skill_count"/>
+                                    <field name="assigned_count"/>
+                                    <field name="is_fully_assigned" invisible="1"/>
+                                    <field name="progress" widget="progressbar"/>
+                                    <field name="state" widget="badge"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Resource Needs" name="resource_needs">
+                            <field name="resource_need_ids">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
+                                    <field name="resources_count"/>
+                                    <field name="filled_count"/>
+                                    <field name="priority" widget="priority"/>
+                                    <field name="state" widget="badge"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Team Assignments" name="assignments">
+                            <field name="assignment_ids">
+                                <tree decoration-success="state=='completed'" decoration-info="state=='in_progress'">
+                                    <field name="employee_id" widget="many2one_avatar_user"/>
+                                    <field name="task_id"/>
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
+                                    <field name="allocation_percentage"/>
+                                    <field name="estimated_hours" widget="float_time"/>
+                                    <field name="state" widget="badge"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_project_custom_kanban" model="ir.ui.view">
+        <field name="name">project.project.custom.kanban</field>
+        <field name="model">project.project.custom</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" default_group_by="state">
+                <field name="name"/>
+                <field name="manager_id"/>
+                <field name="state"/>
+                <field name="priority"/>
+                <field name="total_progress"/>
+                <field name="task_count"/>
+                <field name="color"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="#{kanban_color(record.color.raw_value)} oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <strong><field name="name"/></strong>
+                                <span class="float-end">
+                                    <field name="priority" widget="priority"/>
+                                </span>
+                            </div>
+                            <div class="o_kanban_record_body">
+                                <field name="manager_id" widget="many2one_avatar_user"/>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <i class="fa fa-tasks"/> <field name="task_count"/> tasks
+                                    </div>
+                                    <div class="col-6">
+                                        <field name="total_progress" widget="progressbar"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_project_custom_search" model="ir.ui.view">
+        <field name="name">project.project.custom.search</field>
+        <field name="model">project.project.custom</field>
+        <field name="arch" type="xml">
+            <search string="Projects">
+                <field name="name"/>
+                <field name="manager_id"/>
+                <field name="department_id"/>
+                <separator/>
+                <filter string="In Progress" name="filter_in_progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter string="Planning" name="filter_planning" domain="[('state', '=', 'planning')]"/>
+                <filter string="Completed" name="filter_completed" domain="[('state', '=', 'completed')]"/>
+                <separator/>
+                <filter string="High Priority" name="filter_high_priority" domain="[('priority', 'in', ['2', '3'])]"/>
+                <filter string="My Projects" name="filter_my_projects" 
+                        domain="[('manager_id.user_id', '=', uid)]"/>
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Manager" name="group_manager" context="{'group_by': 'manager_id'}"/>
+                    <filter string="Department" name="group_department" context="{'group_by': 'department_id'}"/>
+                    <filter string="Priority" name="group_priority" context="{'group_by': 'priority'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_project_custom" model="ir.actions.act_window">
+        <field name="name">Projects</field>
+        <field name="res_model">project.project.custom</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="search_view_id" ref="view_project_custom_search"/>
+        <field name="context">{'search_default_filter_in_progress': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new project
+            </p>
+            <p>
+                Manage projects with resource planning and team assignments.
+            </p>
+        </field>
+    </record>
+
+    <!-- ========================================== -->
+    <!-- TASK VIEWS -->
+    <!-- ========================================== -->
+
+    <record id="view_task_custom_tree" model="ir.ui.view">
+        <field name="name">project.task.custom.tree</field>
+        <field name="model">project.task.custom</field>
+        <field name="arch" type="xml">
+            <tree string="Tasks" decoration-danger="priority=='3'" 
+                  decoration-warning="priority=='2'" decoration-success="state=='done'">
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="priority" widget="priority"/>
+                <field name="estimated_hours" widget="float_time"/>
+                <field name="required_skill_count"/>
+                <field name="resources_needed"/>
+                <field name="assigned_count"/>
+                <field name="is_fully_assigned" widget="boolean_toggle"/>
+                <field name="progress" widget="progressbar"/>
+                <field name="state" widget="badge" 
+                       decoration-info="state == 'in_progress'"
+                       decoration-success="state == 'done'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_task_custom_form" model="ir.ui.view">
+        <field name="name">project.task.custom.form</field>
+        <field name="model">project.task.custom</field>
+        <field name="arch" type="xml">
+            <form string="Task">
+                <header>
+                    <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-certificate">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="required_skill_count"/>
+                                </span>
+                                <span class="o_stat_text">Skills Required</span>
+                            </div>
+                        </button>
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-users">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="assigned_count"/> / <field name="resources_needed"/>
+                                </span>
+                                <span class="o_stat_text">Assigned</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" 
+                            attrs="{'invisible': [('active', '=', True)]}"/>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Task Name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="project_id"/>
+                            <field name="parent_task_id"/>
+                            <field name="priority" widget="priority"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="date_deadline"/>
+                            <field name="estimated_hours" widget="float_time"/>
+                            <field name="progress" widget="percentage"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description" placeholder="Task description..."/>
+                    </group>
+                    <notebook>
+                        <page string="Required Skills" name="skills">
+                            <group>
+                                <field name="resources_needed" string="Number of People Needed"/>
+                                <field name="is_fully_assigned" readonly="1"/>
+                            </group>
+                            <field name="required_skill_ids" widget="many2many_tags" 
+                                   options="{'color_field': 'color', 'no_create': True}"/>
+                        </page>
+                        <page string="Assignments" name="assignments">
+                            <field name="assignment_ids">
+                                <tree decoration-success="state=='completed'">
+                                    <field name="employee_id" widget="many2one_avatar_user"/>
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
+                                    <field name="allocation_percentage"/>
+                                    <field name="estimated_hours" widget="float_time"/>
+                                    <field name="is_recommended" widget="boolean_toggle"/>
+                                    <field name="match_score"/>
+                                    <field name="state" widget="badge"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Subtasks" name="subtasks">
+                            <field name="child_task_ids">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
+                                    <field name="progress" widget="progressbar"/>
+                                    <field name="state" widget="badge"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_task_custom_kanban" model="ir.ui.view">
+        <field name="name">project.task.custom.kanban</field>
+        <field name="model">project.task.custom</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column">
+                <field name="name"/>
+                <field name="priority"/>
+                <field name="state"/>
+                <field name="progress"/>
+                <field name="color"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="#{kanban_color(record.color.raw_value)} oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <strong><field name="name"/></strong>
+                                <span class="float-end">
+                                    <field name="priority" widget="priority"/>
+                                </span>
+                            </div>
+                            <div class="o_kanban_record_body">
+                                <field name="project_id"/>
+                                <div class="row mt-2">
+                                    <div class="col-12">
+                                        <field name="progress" widget="progressbar"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="o_kanban_record_bottom">
+                                <field name="assigned_count"/> / <field name="resources_needed"/> assigned
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_task_custom_search" model="ir.ui.view">
+        <field name="name">project.task.custom.search</field>
+        <field name="model">project.task.custom</field>
+        <field name="arch" type="xml">
+            <search string="Tasks">
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="required_skill_ids" string="Required Skills"/>
+                <separator/>
+                <filter string="To Do" name="filter_todo" domain="[('state', '=', 'todo')]"/>
+                <filter string="In Progress" name="filter_in_progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter string="Done" name="filter_done" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter string="High Priority" name="filter_high_priority" domain="[('priority', 'in', ['2', '3'])]"/>
+                <filter string="Not Fully Assigned" name="filter_not_assigned" domain="[('is_fully_assigned', '=', False)]"/>
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter string="Project" name="group_project" context="{'group_by': 'project_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Priority" name="group_priority" context="{'group_by': 'priority'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_task_custom" model="ir.actions.act_window">
+        <field name="name">Tasks</field>
+        <field name="res_model">project.task.custom</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="search_view_id" ref="view_task_custom_search"/>
+        <field name="context">{'search_default_filter_todo': 1, 'search_default_filter_in_progress': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new task
+            </p>
+            <p>
+                Define tasks with skill requirements and resource needs.
+            </p>
+        </field>
+    </record>
+
+    <!-- ========================================== -->
+    <!-- MENU ITEMS -->
+    <!-- ========================================== -->
+
+    <menuitem id="menu_hr_management_projects" name="Projects &amp; Resources"
+              parent="menu_hr_management_root" sequence="20"
+              groups="hr_management.group_hr_user"/>
+
+    <menuitem id="menu_hr_management_projects_all" name="Projects"
+              parent="menu_hr_management_projects" action="action_project_custom"
+              sequence="10" groups="hr_management.group_hr_user"/>
+
+    <menuitem id="menu_hr_management_tasks_all" name="Tasks"
+              parent="menu_hr_management_projects" action="action_task_custom"
+              sequence="20" groups="hr_management.group_hr_user"/>
+
+</odoo>

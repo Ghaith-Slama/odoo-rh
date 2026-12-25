@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Training List -->
+    <record id="view_hr_training_tree" model="ir.ui.view">
+        <field name="name">hr.training.tree</field>
+        <field name="model">hr.training</field>
+        <field name="arch" type="xml">
+            <tree string="Training Programs"
+                  decoration-info="state == 'planned'"
+                  decoration-warning="state == 'ongoing'"
+                  decoration-success="state == 'completed'">
+                <field name="name"/>
+                <field name="training_provider"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="duration_hours" widget="float_time"/>
+                <field name="employee_count"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'planned'"
+                       decoration-warning="state == 'ongoing'"
+                       decoration-success="state == 'completed'"
+                       decoration-danger="state == 'cancelled'"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Training Form -->
+    <record id="view_hr_training_form" model="ir.ui.view">
+        <field name="name">hr.training.form</field>
+        <field name="model">hr.training</field>
+        <field name="arch" type="xml">
+            <form string="Training Program">
+                <header>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="planned,ongoing,completed,cancelled"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="Training name..."/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Training Information">
+                            <field name="training_provider"/>
+                            <field name="location"/>
+                            <field name="skill_ids" widget="many2many_tags"/>
+                        </group>
+                        <group string="Schedule and Cost">
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="duration_hours" widget="float_time"/>
+                            <field name="cost"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Participants">
+                            <group>
+                                <field name="employee_count" readonly="1"/>
+                            </group>
+                            <field name="employee_ids"
+                                   widget="many2many_tags"
+                                   options="{'no_create': True, 'no_create_edit': True}"
+                                   placeholder="Select employees..."/>
+                        </page>
+                        <page string="Description">
+                            <field name="description"
+                                   placeholder="Describe the training objectives and content..."/>
+                        </page>
+                        <page string="Notes">
+                            <field name="notes"
+                                   placeholder="Additional information..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Training Calendar -->
+    <record id="view_hr_training_calendar" model="ir.ui.view">
+        <field name="name">hr.training.calendar</field>
+        <field name="model">hr.training</field>
+        <field name="arch" type="xml">
+            <calendar string="Training Calendar"
+                      date_start="date_start"
+                      date_stop="date_end"
+                      mode="month">
+                <field name="name"/>
+                <field name="training_provider"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <!-- Training Search -->
+    <record id="view_hr_training_search" model="ir.ui.view">
+        <field name="name">hr.training.search</field>
+        <field name="model">hr.training</field>
+        <field name="arch" type="xml">
+            <search string="Search Trainings">
+                <field name="name"/>
+                <field name="training_provider"/>
+                <field name="skill_ids"/>
+                <separator/>
+                <filter string="Planned" name="filter_planned"
+                        domain="[('state', '=', 'planned')]"/>
+                <filter string="Ongoing" name="filter_ongoing"
+                        domain="[('state', '=', 'ongoing')]"/>
+                <filter string="Completed" name="filter_completed"
+                        domain="[('state', '=', 'completed')]"/>
+                <filter string="Cancelled" name="filter_cancelled"
+                        domain="[('state', '=', 'cancelled')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="group_state"
+                            context="{'group_by': 'state'}"/>
+                    <filter string="Provider" name="group_provider"
+                            context="{'group_by': 'training_provider'}"/>
+                    <filter string="Start Date" name="group_date"
+                            context="{'group_by': 'date_start'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Training Action -->
+    <record id="action_hr_training" model="ir.actions.act_window">
+        <field name="name">Training Programs</field>
+        <field name="res_model">hr.training</field>
+        <field name="view_mode">tree,form,calendar</field>
+        <field name="search_view_id" ref="view_hr_training_search"/>
+        <field name="context">{'search_default_filter_planned': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first training program
+            </p>
+            <p>
+                Plan employee training sessions and track skill development.
+            </p>
+        </field>
+    </record>
+
+    <!-- Training Menu -->
+    <menuitem id="menu_hr_management_training"
+              name="Training"
+              parent="menu_hr_management_root"
+              action="action_hr_training"
+              sequence="40"
+              groups="hr_management.group_hr_user"/>
+
+</odoo>

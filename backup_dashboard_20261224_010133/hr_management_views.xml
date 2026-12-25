@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_hr_management_contracts" model="ir.actions.act_window">
+        <field name="name">Contracts</field>
+        <field name="res_model">hr.contract</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_hr_management_leaves" model="ir.actions.act_window">
+        <field name="name">Time Off</field>
+        <field name="res_model">hr.leave</field>
+        <field name="view_mode">tree,form,calendar</field>
+    </record>
+
+    <record id="action_hr_management_attendances" model="ir.actions.act_window">
+        <field name="name">Attendances</field>
+        <field name="res_model">hr.attendance</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_hr_management_root" name="HR Management"
+              sequence="10" groups="hr_management.group_hr_user"/>
+    <menuitem id="menu_hr_management_employees" name="Employees"
+              parent="menu_hr_management_root" action="action_hr_management_employees"
+              sequence="10" groups="hr_management.group_hr_user"/>
+    <menuitem id="menu_hr_management_departments" name="Departments"
+              parent="menu_hr_management_root" action="action_hr_management_departments"
+              sequence="20" groups="hr_management.group_hr_manager"/>
+    <menuitem id="menu_hr_management_contracts" name="Contracts"
+              parent="menu_hr_management_root" action="action_hr_management_contracts"
+              sequence="30" groups="hr_management.group_hr_manager"/>
+    <menuitem id="menu_hr_management_leaves" name="Time Off"
+              parent="menu_hr_management_root" action="action_hr_management_leaves"
+              sequence="40" groups="hr_management.group_hr_user"/>
+    <menuitem id="menu_hr_management_attendances" name="Attendances"
+              parent="menu_hr_management_root" action="action_hr_management_attendances"
+              sequence="50" groups="hr_management.group_hr_user"/>
+</odoo>

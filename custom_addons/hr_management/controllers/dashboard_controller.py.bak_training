@@ -1,0 +1,343 @@
+
+# -*- coding: utf-8 -*-
+from odoo import http
+from odoo.http import request
+from datetime import datetime, timedelta
+
+
+class HRDashboardController(http.Controller):
+
+    SECTIONS = {
+        'employees': {
+            'title': 'Employees',
+            'subtitle': 'Manage your employees',
+            'model': 'hr.employee',
+            'fields': [
+                'name', 'work_email', 'work_phone',
+                'job_id', 'department_id'
+            ],
+            'order': 'name asc',
+            'action_xmlid': 'hr_management.action_hr_management_employees',
+        },
+        'departments': {
+            'title': 'Departments',
+            'subtitle': 'Manage organizational departments',
+            'model': 'hr.department',
+            'fields': ['name', 'manager_id', 'company_id'],
+            'order': 'name asc',
+            'action_xmlid': 'hr_management.action_hr_management_departments',
+        },
+        'contracts': {
+            'title': 'Contracts',
+            'subtitle': 'Monitor employee contracts',
+            'model': 'hr.contract',
+            'fields': [
+                'name', 'employee_id', 'date_start',
+                'date_end', 'state'
+            ],
+            'order': 'date_start desc',
+            'action_xmlid': 'hr_management.action_hr_management_contracts',
+        },
+        'trainings': {
+            'title': 'Training',
+            'subtitle': 'Manage employee training sessions',
+            'model': 'hr.training',
+            'fields': [
+                'name', 'training_provider', 'date_start',
+                'date_end', 'duration_hours',
+                'employee_count', 'state'
+            ],
+            'order': 'date_start desc',
+            'action_xmlid': 'hr_management.action_hr_training',
+        },
+        'skills': {
+            'title': 'Skills',
+            'subtitle': 'Explore and manage professional skills',
+            'model': 'hr.skill',
+            'fields': ['name', 'skill_type_id'],
+            'order': 'name asc',
+            'action_xmlid': 'hr_management.action_hr_skills_standard',
+        },
+        'leaves': {
+            'title': 'Time Off',
+            'subtitle': 'Manage employee time-off requests',
+            'model': 'hr.leave',
+            'fields': [
+                'employee_id', 'holiday_status_id',
+                'request_date_from', 'request_date_to', 'state'
+            ],
+            'order': 'request_date_from desc',
+            'action_xmlid': 'hr_management.action_hr_management_leaves',
+        },
+        'attendance': {
+            'title': 'Attendance',
+            'subtitle': 'Track employee attendance',
+            'model': 'hr.attendance',
+            'fields': [
+                'employee_id', 'check_in',
+                'check_out', 'worked_hours'
+            ],
+            'order': 'check_in desc',
+            'action_xmlid': 'hr_management.action_hr_management_attendances',
+        },
+    }
+
+    # =====================================================
+    # MAIN DASHBOARD
+    # =====================================================
+
+    @http.route(
+        '/hr_management/dashboard',
+        type='http',
+        auth='user',
+        website=True
+    )
+    def hr_dashboard(self, **kwargs):
+
+        employee_model = request.env['hr.employee']
+        department_model = request.env['hr.department']
+        leave_model = request.env['hr.leave']
+        attendance_model = request.env['hr.attendance']
+
+        total_employees = employee_model.search_count([])
+        active_employees = employee_model.search_count([
+            ('active', '=', True)
+        ])
+
+        departments = department_model.search_count([])
+
+        approved_leaves = leave_model.search_count([
+            ('state', '=', 'validate')
+        ])
+
+        today = datetime.now().strftime('%Y-%m-%d')
+
+        on_leave = leave_model.search_count([
+            ('state', '=', 'validate'),
+            ('date_from', '<=', today),
+            ('date_to', '>=', today)
+        ])
+
+        date_30d = (
+            datetime.now() - timedelta(days=30)
+        ).strftime('%Y-%m-%d')
+
+        attendances = attendance_model.search([
+            ('check_in', '>=', date_30d)
+        ])
+
+        total_hours = sum(attendances.mapped('worked_hours'))
+
+        values = {
+            'total_employees': total_employees,
+            'active_employees': active_employees,
+            'departments': departments,
+            'approved_leaves': approved_leaves,
+            'on_leave': on_leave,
+            'inactive': total_employees - active_employees,
+            'attendance_count': len(attendances),
+            'total_hours': int(total_hours),
+            'last_update': datetime.now().strftime('%d/%m/%Y %H:%M'),
+        }
+
+        return request.render(
+            'hr_management.dashboard_template',
+            values
+        )
+
+    # =====================================================
+    # DEPARTMENTS FORM
+    # =====================================================
+
+    @http.route(
+        '/hr_management/departments/form',
+        type='http',
+        auth='user',
+        website=True
+    )
+    def department_form(self, department_id=None, **kwargs):
+
+        department = False
+
+        if department_id:
+            try:
+                department_id = int(department_id)
+            except (TypeError, ValueError):
+                return request.not_found()
+
+            department = request.env['hr.department'].browse(
+                department_id
+            ).exists()
+
+            if not department:
+                return request.not_found()
+
+            department.check_access_rights('write')
+            department.check_access_rule('write')
+        else:
+            request.env['hr.department'].check_access_rights('create')
+
+        employees = request.env['hr.employee'].search(
+            [('active', '=', True)],
+            order='name asc'
+        )
+
+        companies = request.env['res.company'].search(
+            [],
+            order='name asc'
+        )
+
+        return request.render(
+            'hr_management.department_form_template',
+            {
+                'department': department,
+                'employees': employees,
+                'companies': companies,
+                'is_edit': bool(department),
+            }
+        )
+
+    # =====================================================
+    # SAVE DEPARTMENT
+    # =====================================================
+
+    @http.route(
+        '/hr_management/departments/save',
+        type='http',
+        auth='user',
+        methods=['POST'],
+        website=True,
+        csrf=True
+    )
+    def save_department(self, **post):
+
+        Department = request.env['hr.department']
+
+        name = (post.get('name') or '').strip()
+
+        if not name:
+            return request.redirect(
+                '/hr_management/departments/form?error=required'
+            )
+
+        try:
+            manager_id = int(post.get('manager_id') or 0)
+            company_id = int(post.get('company_id') or 0)
+            department_id = int(post.get('department_id') or 0)
+        except (TypeError, ValueError):
+            return request.redirect(
+                '/hr_management/departments/form?error=invalid'
+            )
+
+        values = {
+            'name': name,
+            'manager_id': manager_id or False,
+            'company_id': company_id or False,
+        }
+
+        if department_id:
+            department = Department.browse(department_id).exists()
+
+            if not department:
+                return request.not_found()
+
+            department.check_access_rights('write')
+            department.check_access_rule('write')
+            department.write(values)
+        else:
+            Department.check_access_rights('create')
+            Department.create(values)
+
+        return request.redirect('/hr_management/departments')
+
+    # =====================================================
+    # DELETE RECORD - SHARED BY ALL SECTIONS
+    # =====================================================
+
+    @http.route(
+        '/hr_management/<string:section>/delete',
+        type='http',
+        auth='user',
+        methods=['POST'],
+        website=True,
+        csrf=True
+    )
+    def delete_record(self, section, **post):
+
+        config = self.SECTIONS.get(section)
+
+        if not config:
+            return request.not_found()
+
+        try:
+            record_id = int(post.get('record_id', 0))
+        except (TypeError, ValueError):
+            return request.not_found()
+
+        if record_id <= 0:
+            return request.not_found()
+
+        model = request.env[config['model']]
+        record = model.browse(record_id).exists()
+
+        if record:
+            record.check_access_rights('unlink')
+            record.check_access_rule('unlink')
+            record.unlink()
+
+        return request.redirect('/hr_management/%s' % section)
+
+    # =====================================================
+    # HR SECTION PAGES
+    # =====================================================
+
+    @http.route(
+        '/hr_management/<string:section>',
+        type='http',
+        auth='user',
+        website=True
+    )
+    def hr_section(self, section, **kwargs):
+
+        config = self.SECTIONS.get(section)
+
+        if not config:
+            return request.not_found()
+
+        model = request.env[config['model']]
+
+        records = model.search_read(
+            [],
+            config['fields'],
+            limit=100,
+            order=config['order']
+        )
+
+        # Display readable names instead of many2one tuples.
+        for record in records:
+            for field in config['fields']:
+                value = record.get(field)
+
+                if isinstance(value, (list, tuple)) and len(value) == 2:
+                    record[field] = value[1]
+
+        action = request.env.ref(
+            config['action_xmlid'],
+            raise_if_not_found=False
+        )
+
+        values = {
+            'section': section,
+            'page_title': config['title'],
+            'page_subtitle': config['subtitle'],
+            'records': records,
+            'fields': config['fields'],
+            'total_records': model.search_count([]),
+            'action_id': action.id if action else False,
+            'model_name': config['model'],
+        }
+
+        return request.render(
+            'hr_management.dashboard_section_template',
+            values
+        )

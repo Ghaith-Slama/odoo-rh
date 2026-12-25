@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- MINIMAL Dashboard - Using direct menu action -->
+    
+    <!-- Simple action that opens employee kanban as "dashboard" -->
+    <record id="action_hr_management_dashboard_simple" model="ir.actions.client">
+        <field name="name">HR Dashboard</field>
+        <field name="tag">reload</field>
+        <field name="params" eval="{'menu_id': ref('menu_hr_management_root')}"/>
+    </record>
+
+    <!-- Menu -->
+    <menuitem id="menu_hr_management_dashboard" 
+              name="Dashboard"
+              parent="menu_hr_management_root" 
+              action="action_hr_management_employees"
+              sequence="1"/>
+</odoo>

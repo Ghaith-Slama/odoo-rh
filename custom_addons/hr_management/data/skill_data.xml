@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Skill Categories -->
+        <record id="skill_category_technical" model="hr.skill.category">
+            <field name="name">Technical Skills</field>
+            <field name="sequence">10</field>
+            <field name="description">Programming, software development, and technical competencies</field>
+            <field name="color">3</field>
+        </record>
+
+        <record id="skill_category_soft" model="hr.skill.category">
+            <field name="name">Soft Skills</field>
+            <field name="sequence">20</field>
+            <field name="description">Communication, leadership, teamwork and interpersonal skills</field>
+            <field name="color">5</field>
+        </record>
+
+        <record id="skill_category_languages" model="hr.skill.category">
+            <field name="name">Languages</field>
+            <field name="sequence">30</field>
+            <field name="description">Spoken and written language proficiency</field>
+            <field name="color">7</field>
+        </record>
+
+        <record id="skill_category_tools" model="hr.skill.category">
+            <field name="name">Tools &amp; Software</field>
+            <field name="sequence">40</field>
+            <field name="description">Software tools, platforms and applications</field>
+            <field name="color">2</field>
+        </record>
+
+        <record id="skill_category_management" model="hr.skill.category">
+            <field name="name">Management</field>
+            <field name="sequence">50</field>
+            <field name="description">Project management, team leadership, and organizational skills</field>
+            <field name="color">9</field>
+        </record>
+
+        <!-- Example Skills -->
+        <record id="skill_python" model="hr.skill.custom">
+            <field name="name">Python</field>
+            <field name="category_id" ref="skill_category_technical"/>
+            <field name="description">Python programming language expertise</field>
+        </record>
+
+        <record id="skill_javascript" model="hr.skill.custom">
+            <field name="name">JavaScript</field>
+            <field name="category_id" ref="skill_category_technical"/>
+            <field name="description">JavaScript programming for web development</field>
+        </record>
+
+        <record id="skill_sql" model="hr.skill.custom">
+            <field name="name">SQL</field>
+            <field name="category_id" ref="skill_category_technical"/>
+            <field name="description">Database querying and management</field>
+        </record>
+
+        <record id="skill_odoo_dev" model="hr.skill.custom">
+            <field name="name">Odoo Development</field>
+            <field name="category_id" ref="skill_category_technical"/>
+            <field name="description">Odoo ERP development and customization</field>
+        </record>
+
+        <record id="skill_communication" model="hr.skill.custom">
+            <field name="name">Communication</field>
+            <field name="category_id" ref="skill_category_soft"/>
+            <field name="description">Effective verbal and written communication</field>
+        </record>
+
+        <record id="skill_leadership" model="hr.skill.custom">
+            <field name="name">Leadership</field>
+            <field name="category_id" ref="skill_category_soft"/>
+            <field name="description">Team leadership and people management</field>
+        </record>
+
+        <record id="skill_problem_solving" model="hr.skill.custom">
+            <field name="name">Problem Solving</field>
+            <field name="category_id" ref="skill_category_soft"/>
+            <field name="description">Analytical thinking and problem resolution</field>
+        </record>
+
+        <record id="skill_english" model="hr.skill.custom">
+            <field name="name">English</field>
+            <field name="category_id" ref="skill_category_languages"/>
+            <field name="description">English language proficiency</field>
+        </record>
+
+        <record id="skill_french" model="hr.skill.custom">
+            <field name="name">French</field>
+            <field name="category_id" ref="skill_category_languages"/>
+            <field name="description">French language proficiency</field>
+        </record>
+
+        <record id="skill_git" model="hr.skill.custom">
+            <field name="name">Git</field>
+            <field name="category_id" ref="skill_category_tools"/>
+            <field name="description">Version control with Git</field>
+        </record>
+
+        <record id="skill_docker" model="hr.skill.custom">
+            <field name="name">Docker</field>
+            <field name="category_id" ref="skill_category_tools"/>
+            <field name="description">Containerization with Docker</field>
+        </record>
+
+        <record id="skill_project_mgmt" model="hr.skill.custom">
+            <field name="name">Project Management</field>
+            <field name="category_id" ref="skill_category_management"/>
+            <field name="description">Planning, executing and closing projects</field>
+        </record>
+
+        <!-- Skill Levels for Python (example) -->
+        <record id="skill_level_python_beginner" model="hr.skill.level.custom">
+            <field name="name">Beginner</field>
+            <field name="skill_id" ref="skill_python"/>
+            <field name="level_value">1</field>
+            <field name="sequence">10</field>
+            <field name="description">Basic Python syntax and simple programs</field>
+            <field name="color">1</field>
+        </record>
+
+        <record id="skill_level_python_intermediate" model="hr.skill.level.custom">
+            <field name="name">Intermediate</field>
+            <field name="skill_id" ref="skill_python"/>
+            <field name="level_value">2</field>
+            <field name="sequence">20</field>
+            <field name="description">OOP, modules, and frameworks</field>
+            <field name="color">3</field>
+        </record>
+
+        <record id="skill_level_python_advanced" model="hr.skill.level.custom">
+            <field name="name">Advanced</field>
+            <field name="skill_id" ref="skill_python"/>
+            <field name="level_value">3</field>
+            <field name="sequence">30</field>
+            <field name="description">Advanced patterns, optimization, and architecture</field>
+            <field name="color">5</field>
+        </record>
+
+        <record id="skill_level_python_expert" model="hr.skill.level.custom">
+            <field name="name">Expert</field>
+            <field name="skill_id" ref="skill_python"/>
+            <field name="level_value">4</field>
+            <field name="sequence">40</field>
+            <field name="description">Core contributor, framework design, mentorship</field>
+            <field name="color">10</field>
+        </record>
+
+        <!-- Generic skill levels for Odoo Development -->
+        <record id="skill_level_odoo_junior" model="hr.skill.level.custom">
+            <field name="name">Junior</field>
+            <field name="skill_id" ref="skill_odoo_dev"/>
+            <field name="level_value">1</field>
+            <field name="sequence">10</field>
+            <field name="description">Basic module customization</field>
+        </record>
+
+        <record id="skill_level_odoo_intermediate" model="hr.skill.level.custom">
+            <field name="name">Intermediate</field>
+            <field name="skill_id" ref="skill_odoo_dev"/>
+            <field name="level_value">2</field>
+            <field name="sequence">20</field>
+            <field name="description">Custom module development</field>
+        </record>
+
+        <record id="skill_level_odoo_senior" model="hr.skill.level.custom">
+            <field name="name">Senior</field>
+            <field name="skill_id" ref="skill_odoo_dev"/>
+            <field name="level_value">3</field>
+            <field name="sequence">30</field>
+            <field name="description">Complex integrations and architecture</field>
+        </record>
+
+    </data>
+</odoo>
+
+

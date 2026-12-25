@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Enhanced Employee Form View -->
+    <record id="view_hr_employee_form_management" model="ir.ui.view">
+        <field name="name">hr.employee.form.management</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <!-- Add skills button in button box -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_skills" type="object" class="oe_stat_button" icon="fa-certificate">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value">
+                            <field name="skill_count"/>
+                        </span>
+                        <span class="o_stat_text">Skills</span>
+                    </div>
+                </button>
+                <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-certificate">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value">
+                            <field name="certified_skill_count"/>
+                        </span>
+                        <span class="o_stat_text">Certified</span>
+                    </div>
+                </button>
+            </xpath>
+            
+            <!-- Add custom fields -->
+            <xpath expr="//field[@name='work_email']" position="after">
+                <field name="joining_date"/>
+                <field name="employment_status"/>
+            </xpath>
+            
+            <!-- Add Skills tab -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Skills &amp; Competencies" name="skills">
+                    <field name="skill_ids">
+                        <tree editable="bottom">
+                            <field name="skill_id" options="{'no_create': True}"/>
+                            <field name="category_id"/>
+                            <field name="level_id" options="{'no_create': True}"/>
+                            <field name="years_of_experience"/>
+                            <field name="is_certified"/>
+                            <field name="certification_name" attrs="{'invisible': [('is_certified', '=', False)]}"/>
+                            <field name="acquired_date"/>
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Enhanced Employee Tree View with Filters -->
+    <record id="view_hr_employee_tree_management" model="ir.ui.view">
+        <field name="name">hr.employee.tree.management</field>
+        <field name="model">hr.employee</field>
+        <field name="arch" type="xml">
+            <tree string="Employees" decoration-success="employment_status=='active'" 
+                  decoration-warning="employment_status=='on_leave'" 
+                  decoration-muted="employment_status=='inactive'">
+                <field name="name"/>
+                <field name="work_email"/>
+                <field name="work_phone"/>
+                <field name="job_id"/>
+                <field name="department_id"/>
+                <field name="joining_date"/>
+                <field name="skill_count"/>
+                <field name="employment_status" widget="badge" 
+                       decoration-success="employment_status == 'active'"
+                       decoration-warning="employment_status == 'on_leave'"
+                       decoration-danger="employment_status == 'inactive'"/>
+                <field name="active" invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Advanced Search View for Employees -->
+    <record id="view_hr_employee_search_management" model="ir.ui.view">
+        <field name="name">hr.employee.search.management</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <!-- Additional search fields -->
+                <field name="joining_date"/>
+                <field name="employment_status"/>
+                <field name="skill_ids" string="Skills" filter_domain="[('skill_ids.skill_id', 'ilike', self)]"/>
+                
+                <!-- Filters -->
+                <separator/>
+                <filter string="Active Status" name="filter_active_status" 
+                        domain="[('employment_status', '=', 'active')]"/>
+                <filter string="On Leave" name="filter_on_leave" 
+                        domain="[('employment_status', '=', 'on_leave')]"/>
+                <filter string="Inactive" name="filter_inactive" 
+                        domain="[('employment_status', '=', 'inactive')]"/>
+                <separator/>
+                <filter string="Has Skills" name="filter_has_skills" 
+                        domain="[('skill_count', '&gt;', 0)]"/>
+                <filter string="Has Certifications" name="filter_certified" 
+                        domain="[('certified_skill_count', '&gt;', 0)]"/>
+                <separator/>
+                <filter string="Joined This Year" name="filter_joined_this_year" 
+                        domain="[('joining_date', '&gt;=', (context_today() - relativedelta(years=1)).strftime('%Y-01-01'))]"/>
+                <filter string="Joined Last 6 Months" name="filter_joined_6months" 
+                        domain="[('joining_date', '&gt;=', (context_today() - relativedelta(months=6)).strftime('%Y-%m-%d'))]"/>
+                
+                <!-- Group by -->
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter string="Employment Status" name="group_employment_status" 
+                            context="{'group_by': 'employment_status'}"/>
+                    <filter string="Department" name="group_department" 
+                            context="{'group_by': 'department_id'}"/>
+                    <filter string="Job Position" name="group_job" 
+                            context="{'group_by': 'job_id'}"/>
+                    <filter string="Joining Month" name="group_joining_month" 
+                            context="{'group_by': 'joining_date:month'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Kanban View for Employees -->
+    <record id="view_hr_employee_kanban_management" model="ir.ui.view">
+        <field name="name">hr.employee.kanban.management</field>
+        <field name="model">hr.employee</field>
+        <field name="arch" type="xml">
+            <kanban class="o_hr_employee_kanban">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="work_email"/>
+                <field name="work_phone"/>
+                <field name="job_id"/>
+                <field name="department_id"/>
+                <field name="employment_status"/>
+                <field name="skill_count"/>
+                <field name="certified_skill_count"/>
+                <field name="image_128"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click o_kanban_record_has_image_fill">
+                            <div class="o_kanban_image_fill_left d-none d-md-block" 
+                                 t-attf-style="background-image: url(#{kanban_image('hr.employee', 'image_128', record.id.raw_value)})"/>
+                            <div class="oe_kanban_details">
+                                <strong class="o_kanban_record_title">
+                                    <field name="name"/>
+                                </strong>
+                                <ul>
+                                    <li t-if="record.job_id.value">
+                                        <field name="job_id"/>
+                                    </li>
+                                    <li t-if="record.department_id.value">
+                                        <field name="department_id"/>
+                                    </li>
+                                    <li>
+                                        <span class="badge" 
+                                              t-attf-class="badge-#{record.employment_status.raw_value == 'active' ? 'success' : record.employment_status.raw_value == 'on_leave' ? 'warning' : 'secondary'}">
+                                            <field name="employment_status"/>
+                                        </span>
+                                    </li>
+                                    <li>
+                                        <i class="fa fa-certificate"/> <field name="skill_count"/> skills
+                                        (<field name="certified_skill_count"/> certified)
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Action with enhanced view modes -->
+    <record id="action_hr_management_employees" model="ir.actions.act_window">
+        <field name="name">Employees</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="view_id" ref="view_hr_employee_kanban_management"/>
+        <field name="search_view_id" ref="view_hr_employee_search_management"/>
+        <field name="context">{'search_default_filter_active_status': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add a new employee
+            </p>
+            <p>
+                Manage your employees and their information here.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_hr_management_departments" model="ir.actions.act_window">
+        <field name="name">Departments</field>
+        <field name="res_model">hr.department</field>
+        <field name="view_mode">tree,form,kanban</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new department
+            </p>
+        </field>
+    </record>
+</odoo>

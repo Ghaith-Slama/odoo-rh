@@ -1,0 +1,469 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ========================================== -->
+    <!-- SKILL CATEGORY VIEWS -->
+    <!-- ========================================== -->
+    
+    <record id="view_hr_skill_category_tree" model="ir.ui.view">
+        <field name="name">hr.skill.category.tree</field>
+        <field name="model">hr.skill.category</field>
+        <field name="arch" type="xml">
+            <tree string="Skill Categories">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="skill_count"/>
+                <field name="description"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_skill_category_form" model="ir.ui.view">
+        <field name="name">hr.skill.category.form</field>
+        <field name="model">hr.skill.category</field>
+        <field name="arch" type="xml">
+            <form string="Skill Category">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_skills" type="object" 
+                                class="oe_stat_button" icon="fa-certificate">
+                            <field name="skill_count" widget="statinfo" string="Skills"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="color" widget="color_picker"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description" placeholder="Category description..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_skill_category_kanban" model="ir.ui.view">
+        <field name="name">hr.skill.category.kanban</field>
+        <field name="model">hr.skill.category</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="name"/>
+                <field name="skill_count"/>
+                <field name="color"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="#{kanban_color(record.color.raw_value)} oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <strong><field name="name"/></strong>
+                            </div>
+                            <div class="o_kanban_record_body">
+                                <field name="description"/>
+                            </div>
+                            <div class="o_kanban_record_bottom">
+                                <span><field name="skill_count"/> skills</span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_hr_skill_category" model="ir.actions.act_window">
+        <field name="name">Skill Categories</field>
+        <field name="res_model">hr.skill.category</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a skill category
+            </p>
+            <p>
+                Organize your skills into categories like Technical, Soft Skills, Languages, etc.
+            </p>
+        </field>
+    </record>
+
+    <!-- ========================================== -->
+    <!-- SKILL VIEWS -->
+    <!-- ========================================== -->
+
+    <record id="view_hr_skill_tree" model="ir.ui.view">
+        <field name="name">hr.skill.custom.tree</field>
+        <field name="model">hr.skill.custom</field>
+        <field name="arch" type="xml">
+            <tree string="Skills">
+                <field name="name"/>
+                <field name="category_id"/>
+                <field name="employee_count"/>
+                <field name="description"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_skill_form" model="ir.ui.view">
+        <field name="name">hr.skill.custom.form</field>
+        <field name="model">hr.skill.custom</field>
+        <field name="arch" type="xml">
+            <form string="Skill">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_employees" type="object" 
+                                class="oe_stat_button" icon="fa-users">
+                            <field name="employee_count" widget="statinfo" string="Employees"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" 
+                            attrs="{'invisible': [('active', '=', True)]}"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="category_id"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="description" placeholder="Skill description..."/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Skill Levels" name="levels">
+                            <field name="level_ids">
+                                <tree string="Proficiency Levels" editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="level_value"/>
+                                    <field name="description"/>
+                                    <field name="color" widget="color_picker"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Employees" name="employees">
+                            <field name="employee_skill_ids" readonly="1">
+                                <tree string="Employees with this Skill">
+                                    <field name="employee_id"/>
+                                    <field name="level_id"/>
+                                    <field name="is_certified"/>
+                                    <field name="years_of_experience"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_skill_kanban" model="ir.ui.view">
+        <field name="name">hr.skill.custom.kanban</field>
+        <field name="model">hr.skill.custom</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="name"/>
+                <field name="category_id"/>
+                <field name="employee_count"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <strong><field name="name"/></strong>
+                            </div>
+                            <div class="o_kanban_record_body">
+                                <span class="badge badge-pill"><field name="category_id"/></span>
+                            </div>
+                            <div class="o_kanban_record_bottom">
+                                <span><i class="fa fa-users"/> <field name="employee_count"/> employees</span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hr_skill_search" model="ir.ui.view">
+        <field name="name">hr.skill.custom.search</field>
+        <field name="model">hr.skill.custom</field>
+        <field name="arch" type="xml">
+            <search string="Skills">
+                <field name="name"/>
+                <field name="category_id"/>
+                <separator/>
+                <filter string="Active" name="filter_active" domain="[('active', '=', True)]"/>
+                <filter string="Archived" name="filter_archived" domain="[('active', '=', False)]"/>
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter string="Category" name="group_category" context="{'group_by': 'category_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hr_skill" model="ir.actions.act_window">
+        <field name="name">Skills</field>
+        <field name="res_model">hr.skill.custom</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="search_view_id" ref="view_hr_skill_search"/>
+        <field name="context">{'search_default_filter_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new skill
+            </p>
+            <p>
+                Define skills that can be assigned to employees.
+            </p>
+        </field>
+    </record>
+
+    <!-- ========================================== -->
+    <!-- EMPLOYEE SKILL VIEWS -->
+    <!-- ========================================== -->
+
+    <record id="view_hr_employee_skill_tree" model="ir.ui.view">
+        <field name="name">hr.employee.skill.custom.tree</field>
+        <field name="model">hr.employee.skill.custom</field>
+        <field name="arch" type="xml">
+            <tree string="Employee Skills" editable="top">
+                <field name="employee_id" readonly="1"/>
+                <field name="skill_id" options="{'no_create': True}"/>
+                <field name="category_id" readonly="1"/>
+                <field name="level_id" options="{'no_create': True}"/>
+                <field name="level_value" invisible="1"/>
+                <field name="years_of_experience"/>
+                <field name="is_certified"/>
+                <field name="certification_name" attrs="{'invisible': [('is_certified', '=', False)]}"/>
+                <field name="acquired_date"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_employee_skill_form" model="ir.ui.view">
+        <field name="name">hr.employee.skill.custom.form</field>
+        <field name="model">hr.employee.skill.custom</field>
+        <field name="arch" type="xml">
+            <form string="Employee Skill">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="skill_id" options="{'no_create': True}"/>
+                            <field name="category_id"/>
+                            <field name="level_id" options="{'no_create': True}"/>
+                            <field name="acquired_date"/>
+                            <field name="years_of_experience"/>
+                        </group>
+                        <group>
+                            <field name="is_certified"/>
+                            <field name="certification_name" attrs="{'invisible': [('is_certified', '=', False)]}"/>
+                            <field name="certification_issuer" attrs="{'invisible': [('is_certified', '=', False)]}"/>
+                            <field name="certification_number" attrs="{'invisible': [('is_certified', '=', False)]}"/>
+                            <field name="certification_date" attrs="{'invisible': [('is_certified', '=', False)]}"/>
+                            <field name="certification_expiry" attrs="{'invisible': [('is_certified', '=', False)]}"/>
+                            <field name="is_certification_expired" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="notes" placeholder="Additional notes about this skill..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_employee_skill_search" model="ir.ui.view">
+        <field name="name">hr.employee.skill.custom.search</field>
+        <field name="model">hr.employee.skill.custom</field>
+        <field name="arch" type="xml">
+            <search string="Employee Skills">
+                <field name="employee_id"/>
+                <field name="skill_id"/>
+                <field name="category_id"/>
+                <separator/>
+                <filter string="Certified" name="filter_certified" domain="[('is_certified', '=', True)]"/>
+                <filter string="Not Certified" name="filter_not_certified" domain="[('is_certified', '=', False)]"/>
+                <filter string="Certification Expired" name="filter_expired" domain="[('is_certification_expired', '=', True)]"/>
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter string="Employee" name="group_employee" context="{'group_by': 'employee_id'}"/>
+                    <filter string="Skill" name="group_skill" context="{'group_by': 'skill_id'}"/>
+                    <filter string="Category" name="group_category" context="{'group_by': 'category_id'}"/>
+                    <filter string="Level" name="group_level" context="{'group_by': 'level_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hr_employee_skill" model="ir.actions.act_window">
+        <field name="name">Employee Skills</field>
+        <field name="res_model">hr.employee.skill.custom</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_hr_employee_skill_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Assign skills to employees
+            </p>
+        </field>
+    </record>
+
+    <!-- ========================================== -->
+    <!-- TRAINING VIEWS -->
+    <!-- ========================================== -->
+
+    <record id="view_hr_training_tree" model="ir.ui.view">
+        <field name="name">hr.training.tree</field>
+        <field name="model">hr.training</field>
+        <field name="arch" type="xml">
+            <tree string="Trainings" decoration-info="state=='planned'" 
+                  decoration-warning="state=='ongoing'" decoration-success="state=='completed'">
+                <field name="name"/>
+                <field name="training_provider"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="duration_hours" widget="float_time"/>
+                <field name="employee_count"/>
+                <field name="state" widget="badge" 
+                       decoration-info="state == 'planned'"
+                       decoration-warning="state == 'ongoing'"
+                       decoration-success="state == 'completed'"
+                       decoration-danger="state == 'cancelled'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_training_form" model="ir.ui.view">
+        <field name="name">hr.training.form</field>
+        <field name="model">hr.training</field>
+        <field name="arch" type="xml">
+            <form string="Training">
+                <header>
+                    <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-users">
+                            <field name="employee_count" widget="statinfo" string="Participants"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="training_provider"/>
+                            <field name="location"/>
+                        </group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="duration_hours" widget="float_time"/>
+                            <field name="cost"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description" placeholder="Training description..."/>
+                    </group>
+                    <notebook>
+                        <page string="Related Skills" name="skills">
+                            <field name="skill_ids" widget="many2many_tags" options="{'color_field': 'color', 'no_create': True}"/>
+                        </page>
+                        <page string="Participants" name="participants">
+                            <field name="employee_ids">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="department_id"/>
+                                    <field name="job_id"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Additional notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_training_calendar" model="ir.ui.view">
+        <field name="name">hr.training.calendar</field>
+        <field name="model">hr.training</field>
+        <field name="arch" type="xml">
+            <calendar string="Trainings" date_start="date_start" date_stop="date_end" 
+                      color="state" mode="month">
+                <field name="name"/>
+                <field name="training_provider"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_hr_training_search" model="ir.ui.view">
+        <field name="name">hr.training.search</field>
+        <field name="model">hr.training</field>
+        <field name="arch" type="xml">
+            <search string="Trainings">
+                <field name="name"/>
+                <field name="training_provider"/>
+                <field name="skill_ids"/>
+                <separator/>
+                <filter string="Planned" name="filter_planned" domain="[('state', '=', 'planned')]"/>
+                <filter string="Ongoing" name="filter_ongoing" domain="[('state', '=', 'ongoing')]"/>
+                <filter string="Completed" name="filter_completed" domain="[('state', '=', 'completed')]"/>
+                <separator/>
+                <filter string="This Month" name="filter_this_month" 
+                        domain="[('date_start', '&gt;=', (context_today() - relativedelta(day=1)).strftime('%Y-%m-%d')),
+                                 ('date_start', '&lt;=', (context_today() + relativedelta(day=31)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter string="Provider" name="group_provider" context="{'group_by': 'training_provider'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Start Month" name="group_month" context="{'group_by': 'date_start:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hr_training" model="ir.actions.act_window">
+        <field name="name">Trainings</field>
+        <field name="res_model">hr.training</field>
+        <field name="view_mode">tree,form,calendar</field>
+        <field name="search_view_id" ref="view_hr_training_search"/>
+        <field name="context">{'search_default_filter_planned': 1, 'search_default_filter_ongoing': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Schedule a training
+            </p>
+            <p>
+                Organize training sessions for skill development.
+            </p>
+        </field>
+    </record>
+
+    <!-- ========================================== -->
+    <!-- MENU ITEMS -->
+    <!-- ========================================== -->
+
+    <menuitem id="menu_hr_management_skills" name="Skills"
+              parent="menu_hr_management_root" sequence="15"
+              groups="hr_management.group_hr_user"/>
+
+    <menuitem id="menu_hr_management_skills_all" name="All Skills"
+              parent="menu_hr_management_skills" action="action_hr_skill"
+              sequence="10" groups="hr_management.group_hr_user"/>
+
+    <menuitem id="menu_hr_management_skill_categories" name="Skill Categories"
+              parent="menu_hr_management_skills" action="action_hr_skill_category"
+              sequence="20" groups="hr_management.group_hr_manager"/>
+
+    <menuitem id="menu_hr_management_employee_skills" name="Employee Skills"
+              parent="menu_hr_management_skills" action="action_hr_employee_skill"
+              sequence="30" groups="hr_management.group_hr_user"/>
+
+    <menuitem id="menu_hr_management_trainings" name="Trainings"
+              parent="menu_hr_management_skills" action="action_hr_training"
+              sequence="40" groups="hr_management.group_hr_user"/>
+
+</odoo>
+

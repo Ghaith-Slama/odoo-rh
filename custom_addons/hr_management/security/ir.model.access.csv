@@ -1,0 +1,13 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hr_management_dashboard,hr.management.dashboard,model_hr_management_dashboard,hr_management.group_hr_manager,1,1,1,1
+access_hr_management_employee,hr.employee user,hr.model_hr_employee,hr_management.group_hr_user,1,1,0,0
+access_hr_management_employee_manager,hr.employee manager,hr.model_hr_employee,hr_management.group_hr_manager,1,1,1,1
+access_hr_management_department_manager,hr.department manager,hr.model_hr_department,hr_management.group_hr_manager,1,1,1,1
+access_hr_management_contract_user,hr.contract user,hr_contract.model_hr_contract,hr_management.group_hr_user,1,0,0,0
+access_hr_management_contract_manager,hr.contract manager,hr_contract.model_hr_contract,hr_management.group_hr_manager,1,1,1,1
+access_hr_management_leave_user,hr.leave user,hr_holidays.model_hr_leave,hr_management.group_hr_user,1,1,1,0
+access_hr_management_leave_manager,hr.leave manager,hr_holidays.model_hr_leave,hr_management.group_hr_manager,1,1,1,1
+access_hr_management_attendance_user,hr.attendance user,hr_attendance.model_hr_attendance,hr_management.group_hr_user,1,1,1,0
+access_hr_management_attendance_manager,hr.attendance manager,hr_attendance.model_hr_attendance,hr_management.group_hr_manager,1,1,1,1
+access_hr_training_user,hr.training user,model_hr_training,hr_management.group_hr_user,1,0,0,0
+access_hr_training_manager,hr.training manager,model_hr_training,hr_management.group_hr_manager,1,1,1,1

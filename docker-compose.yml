@@ -1,0 +1,18 @@
+services:
+  odoo:
+    image: odoo:17.0
+    command: ["--limit-time-real=600"]
+    ports:
+      - "8069:8069"
+    environment:
+      HOST: ep-falling-smoke-bdfpyimk.c-8.us-east-2.aws.neon.tech
+      PORT: 5432
+      USER: ${PGUSER}
+      PASSWORD: ${PGPASSWORD}
+      PGSSLMODE: require
+    volumes:
+      - odoo-web-data:/var/lib/odoo
+      - ./custom_addons:/mnt/extra-addons
+
+volumes:
+  odoo-web-data:

@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- USE STANDARD ODOO MODELS THAT ALREADY EXIST -->
+    
+    <!-- ========================================== -->
+    <!-- SKILLS - Using hr.skill (86 records exist) -->
+    <!-- ========================================== -->
+    
+    <record id="action_hr_skills_standard" model="ir.actions.act_window">
+        <field name="name">Skills</field>
+        <field name="res_model">hr.skill</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new skill
+            </p>
+        </field>
+    </record>
+
+    <!-- ========================================== -->
+    <!-- EMPLOYEE SKILLS - Using hr.employee.skill (88 records exist) -->
+    <!-- ========================================== -->
+    
+    <record id="action_hr_employee_skills_standard" model="ir.actions.act_window">
+        <field name="name">Employee Skills</field>
+        <field name="res_model">hr.employee.skill</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Assign skills to employees
+            </p>
+        </field>
+    </record>
+
+    <!-- ========================================== -->
+    <!-- SKILL TYPES - Using hr.skill.type -->
+    <!-- ========================================== -->
+    
+    <record id="action_hr_skill_types_standard" model="ir.actions.act_window">
+        <field name="name">Skill Types</field>
+        <field name="res_model">hr.skill.type</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create skill types
+            </p>
+        </field>
+    </record>
+
+    <!-- ========================================== -->
+    <!-- PROJECTS - Using project.project (Standard Odoo) -->
+    <!-- ========================================== -->
+    
+    <record id="action_projects_standard" model="ir.actions.act_window">
+        <field name="name">Projects</field>
+        <field name="res_model">project.project</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new project
+            </p>
+        </field>
+    </record>
+
+    <!-- ========================================== -->
+    <!-- TASKS - Using project.task (Standard Odoo) -->
+    <!-- ========================================== -->
+    
+    <record id="action_tasks_standard" model="ir.actions.act_window">
+        <field name="name">Tasks</field>
+        <field name="res_model">project.task</field>
+        <field name="view_mode">kanban,tree,form,calendar,gantt</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new task
+            </p>
+        </field>
+    </record>
+
+    <!-- ========================================== -->
+    <!-- RESOURCE ALLOCATION - Using hr.employee grouped by project -->
+    <!-- ========================================== -->
+    
+    <record id="action_resource_allocation_standard" model="ir.actions.act_window">
+        <field name="name">Resource Allocation</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">tree,form,kanban</field>
+        <field name="domain">[]</field>
+        <field name="context">{'group_by': 'department_id'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                View employee allocation
+            </p>
+        </field>
+    </record>
+
+    <!-- ========================================== -->
+    <!-- MENU STRUCTURE -->
+    <!-- ========================================== -->
+
+    <!-- Skills Menu -->
+    <menuitem id="menu_hr_skills_root" name="Skills"
+              parent="menu_hr_management_root" sequence="15"/>
+
+    <menuitem id="menu_hr_skills_all" name="All Skills"
+              parent="menu_hr_skills_root" action="action_hr_skills_standard"
+              sequence="10"/>
+
+    <menuitem id="menu_hr_skill_types" name="Skill Types"
+              parent="menu_hr_skills_root" action="action_hr_skill_types_standard"
+              sequence="20"/>
+
+    <menuitem id="menu_hr_employee_skills_all" name="Employee Skills"
+              parent="menu_hr_skills_root" action="action_hr_employee_skills_standard"
+              sequence="30"/>
+
+    <!-- Projects Menu -->
+    <menuitem id="menu_hr_projects_root" name="Projects"
+              parent="menu_hr_management_root" sequence="20"/>
+
+    <menuitem id="menu_hr_projects_all" name="All Projects"
+              parent="menu_hr_projects_root" action="action_projects_standard"
+              sequence="10"/>
+
+    <menuitem id="menu_hr_tasks_all" name="Tasks"
+              parent="menu_hr_projects_root" action="action_tasks_standard"
+              sequence="20"/>
+
+    <!-- Resource Allocation Menu -->
+    <menuitem id="menu_hr_resources_root" name="Resources"
+              parent="menu_hr_management_root" sequence="25"/>
+
+    <menuitem id="menu_hr_resource_allocation" name="Resource Allocation"
+              parent="menu_hr_resources_root" action="action_resource_allocation_standard"
+              sequence="10"/>
+
+</odoo>

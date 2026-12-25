@@ -1,0 +1,31 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hr_management_dashboard,hr.management.dashboard,model_hr_management_dashboard,hr_management.group_hr_manager,1,1,1,1
+access_hr_management_employee,hr.employee user,hr.model_hr_employee,hr_management.group_hr_user,1,1,0,0
+access_hr_management_employee_manager,hr.employee manager,hr.model_hr_employee,hr_management.group_hr_manager,1,1,1,1
+access_hr_management_department_manager,hr.department manager,hr.model_hr_department,hr_management.group_hr_manager,1,1,1,1
+access_hr_management_contract_user,hr.contract user,hr_contract.model_hr_contract,hr_management.group_hr_user,1,0,0,0
+access_hr_management_contract_manager,hr.contract manager,hr_contract.model_hr_contract,hr_management.group_hr_manager,1,1,1,1
+access_hr_management_leave_user,hr.leave user,hr_holidays.model_hr_leave,hr_management.group_hr_user,1,1,1,0
+access_hr_management_leave_manager,hr.leave manager,hr_holidays.model_hr_leave,hr_management.group_hr_manager,1,1,1,1
+access_hr_management_attendance_user,hr.attendance user,hr_attendance.model_hr_attendance,hr_management.group_hr_user,1,1,1,0
+access_hr_management_attendance_manager,hr.attendance manager,hr_attendance.model_hr_attendance,hr_management.group_hr_manager,1,1,1,1
+access_hr_skill_category_user,hr.skill.category user,model_hr_skill_category,hr_management.group_hr_user,1,0,0,0
+access_hr_skill_category_manager,hr.skill.category manager,model_hr_skill_category,hr_management.group_hr_manager,1,1,1,1
+access_hr_skill_custom_user,hr.skill.custom user,model_hr_skill_custom,hr_management.group_hr_user,1,0,0,0
+access_hr_skill_custom_manager,hr.skill.custom manager,model_hr_skill_custom,hr_management.group_hr_manager,1,1,1,1
+access_hr_skill_level_custom_user,hr.skill.level.custom user,model_hr_skill_level_custom,hr_management.group_hr_user,1,0,0,0
+access_hr_skill_level_custom_manager,hr.skill.level.custom manager,model_hr_skill_level_custom,hr_management.group_hr_manager,1,1,1,1
+access_hr_employee_skill_custom_user,hr.employee.skill.custom user,model_hr_employee_skill_custom,hr_management.group_hr_user,1,1,1,0
+access_hr_employee_skill_custom_manager,hr.employee.skill.custom manager,model_hr_employee_skill_custom,hr_management.group_hr_manager,1,1,1,1
+access_hr_training_user,hr.training user,model_hr_training,hr_management.group_hr_user,1,0,0,0
+access_hr_training_manager,hr.training manager,model_hr_training,hr_management.group_hr_manager,1,1,1,1
+access_project_custom_user,project.project.custom user,model_project_project_custom,hr_management.group_hr_user,1,0,0,0
+access_project_custom_manager,project.project.custom manager,model_project_project_custom,hr_management.group_hr_manager,1,1,1,1
+access_task_custom_user,project.task.custom user,model_project_task_custom,hr_management.group_hr_user,1,0,0,0
+access_task_custom_manager,project.task.custom manager,model_project_task_custom,hr_management.group_hr_manager,1,1,1,1
+access_project_resource_need_user,project.resource.need user,model_project_resource_need,hr_management.group_hr_user,1,0,0,0
+access_project_resource_need_manager,project.resource.need manager,model_project_resource_need,hr_management.group_hr_manager,1,1,1,1
+access_hr_resource_assignment_user,hr.resource.assignment user,model_hr_resource_assignment,hr_management.group_hr_user,1,1,1,0
+access_hr_resource_assignment_manager,hr.resource.assignment manager,model_hr_resource_assignment,hr_management.group_hr_manager,1,1,1,1
+access_hr_resource_availability_user,hr.resource.availability user,model_hr_resource_availability,hr_management.group_hr_user,1,0,0,0
+access_hr_resource_availability_manager,hr.resource.availability manager,model_hr_resource_availability,hr_management.group_hr_manager,1,1,1,1
