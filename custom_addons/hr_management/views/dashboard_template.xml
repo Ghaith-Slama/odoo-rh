@@ -605,7 +605,58 @@
     box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
     animation: hrModalShow .2s ease;
 }
+/* =========================================
+   EMPLOYEE MODAL - INDEPENDENT STYLES
+========================================= */
 
+.hr-employee-modal {
+    max-width: 1000px;
+}
+
+.hr-employee-modal .hr-employee-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 22px;
+}
+
+.hr-employee-modal .hr-employee-section-title {
+    grid-column: 1 / -1;
+    color: #1e3a8a;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 12px 0 8px;
+    margin: 8px 0 14px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.hr-employee-modal .hr-employee-field-full {
+    grid-column: 1 / -1;
+}
+
+.hr-employee-modal .hr-modal-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fff;
+}
+
+@media (max-width: 700px) {
+    .hr-employee-modal .hr-employee-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hr-employee-modal .hr-employee-section-title,
+    .hr-employee-modal .hr-employee-field-full {
+        grid-column: 1;
+    }
+
+    .hr-employee-modal {
+        padding: 20px;
+    }
+}
 @keyframes hrModalShow {
     from {
         opacity: 0;
@@ -769,9 +820,18 @@ body.hr-modal-open {
 
                     <div class="hr-toolbar-actions">
 
+                                               <!-- Custom Employee Creation -->
+                        <a t-if="section == 'employees'"
+                           href="#employeeCreateModal"
+                           data-employee-modal="create"
+                           class="hr-btn hr-btn-primary">
+                            + Create New
+                        </a>
+
                         <!-- Custom Department Creation -->
-                        <a t-if="section == 'departments'"
-                           href="#departmentCreateModal" data-department-modal="create"
+                        <a t-elif="section == 'departments'"
+                           href="#departmentCreateModal"
+                           data-department-modal="create"
                            class="hr-btn hr-btn-primary">
                             + Create New
                         </a>
@@ -831,14 +891,28 @@ body.hr-modal-open {
 
                                 <td style="text-align:center; white-space:nowrap;">
 
+                                    <!-- Custom Employee Edit -->
+                                    <a t-if="section == 'employees'"
+                                       t-att-href="'/hr_management/employees?modal=edit&amp;employee_id=%s' % record.get('id')"
+                                       class="hr-row-action">
+                                        View / Edit
+                                    </a>
+
                                     <!-- Custom Department Edit -->
-                                    <a t-if="section == 'departments'"
+                                    <a t-elif="section == 'departments'"
                                        t-att-href="'/hr_management/departments?modal=edit&amp;department_id=%s' % record.get('id')"
                                        class="hr-row-action">
                                         View / Edit
                                     </a>
 
-                                    <!-- Custom Training Edit --><a t-elif="section == 'trainings'" t-att-href="'/hr_management/trainings/form?training_id=%s' % record.get('id')" class="hr-row-action">View / Edit</a><!-- Standard Odoo Edit for Other Sections -->
+                                    <!-- Custom Training Edit -->
+                                    <a t-elif="section == 'trainings'"
+                                       t-att-href="'/hr_management/trainings/form?training_id=%s' % record.get('id')"
+                                       class="hr-row-action">
+                                        View / Edit
+                                    </a>
+
+                                    <!-- Standard Odoo Edit for Other Sections -->
                                     <a t-else=""
                                        t-att-href="'/web#id=%s&amp;model=%s&amp;view_type=form' % (record.get('id'), model_name)"
                                        class="hr-row-action">
@@ -886,6 +960,416 @@ body.hr-modal-open {
 
                 </section>
 
+                
+<!-- ========================================= -->
+<!-- EMPLOYEE CREATE / EDIT MODAL -->
+<!-- ========================================= -->
+
+<div t-if="section == 'employees'"
+     id="employeeCreateModal"
+     class="hr-modal-overlay"
+     t-att-data-initial-modal="employee_modal or ''">
+
+    <div class="hr-modal hr-employee-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="employeeModalTitle">
+
+        <div class="hr-modal-header">
+            <h2 class="hr-modal-title" id="employeeModalTitle">
+                <t t-if="employee_record">Edit Employee</t>
+                <t t-else="">Create Employee</t>
+            </h2>
+
+            <button type="button"
+                    class="hr-modal-close"
+                    data-employee-close="form"
+                    aria-label="Close">
+                &amp;times;
+            </button>
+        </div>
+
+        <div t-if="employee_error" class="hr-modal-error">
+            <t t-if="employee_error == 'required'">
+                Employee name is required.
+            </t>
+            <t t-elif="employee_error == 'invalid'">
+                Invalid employee information. Please check the selected values.
+            </t>
+            <t t-else="">
+                Unable to save employee. Please check the information.
+            </t>
+        </div>
+
+        <div t-if="employee_success" class="hr-modal-success">
+            Employee saved successfully.
+        </div>
+
+        <form action="/hr_management/employees/save" method="post">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   t-att-value="request.csrf_token()"/>
+
+            <input type="hidden"
+                   name="employee_id"
+                   t-att-value="employee_record.id if employee_record else ''"/>
+
+            <div class="hr-employee-grid">
+
+                <!-- PROFESSIONAL INFORMATION -->
+                <h3 class="hr-employee-section-title">
+                    1. Professional Information
+                </h3>
+
+                <div class="hr-modal-field hr-employee-field-full">
+                    <label for="employee_name">Full Name *</label>
+                    <input id="employee_name"
+                           type="text"
+                           name="name"
+                           required="required"
+                           maxlength="150"
+                           t-att-value="employee_record.name if employee_record else ''"
+                           placeholder="Enter employee full name"/>
+                </div>
+
+                <div class="hr-modal-field">
+                    <label for="employee_job">Job Position</label>
+                    <select id="employee_job" name="job_id">
+                        <option value="">Select Job Position</option>
+                        <option t-foreach="employee_jobs"
+                                t-as="job"
+                                t-att-value="job.id"
+                                t-att-selected="employee_record and employee_record.job_id.id == job.id">
+                            <t t-esc="job.name"/>
+                        </option>
+                    </select>
+                </div>
+
+                <div class="hr-modal-field">
+                    <label for="employee_department">Department</label>
+                    <select id="employee_department" name="department_id">
+                        <option value="">Select Department</option>
+                        <option t-foreach="employee_departments"
+                                t-as="department"
+                                t-att-value="department.id"
+                                t-att-selected="employee_record and employee_record.department_id.id == department.id">
+                            <t t-esc="department.name"/>
+                        </option>
+                    </select>
+                </div>
+
+                <div class="hr-modal-field">
+                    <label for="employee_manager">Manager</label>
+                    <select id="employee_manager" name="parent_id">
+                        <option value="">No Manager</option>
+                        <option t-foreach="employee_people"
+                                t-as="person"
+                                t-if="not employee_record or person.id != employee_record.id"
+                                t-att-value="person.id"
+                                t-att-selected="employee_record and employee_record.parent_id.id == person.id">
+                            <t t-esc="person.name"/>
+                        </option>
+                    </select>
+                </div>
+
+                <div class="hr-modal-field">
+                    <label for="employee_coach">Coach</label>
+                    <select id="employee_coach" name="coach_id">
+                        <option value="">No Coach</option>
+                        <option t-foreach="employee_people"
+                                t-as="coach"
+                                t-if="not employee_record or coach.id != employee_record.id"
+                                t-att-value="coach.id"
+                                t-att-selected="employee_record and employee_record.coach_id.id == coach.id">
+                            <t t-esc="coach.name"/>
+                        </option>
+                    </select>
+                </div>
+
+                <div class="hr-modal-field">
+                    <label for="employee_company">Company</label>
+                    <select id="employee_company" name="company_id">
+                        <option value="">Select Company</option>
+                        <option t-foreach="employee_companies"
+                                t-as="company"
+                                t-att-value="company.id"
+                                t-att-selected="(employee_record and employee_record.company_id.id == company.id) or (not employee_record and employee_defaults.get('company_id') == company.id)">
+                            <t t-esc="company.name"/>
+                        </option>
+                    </select>
+                </div>
+
+                <div class="hr-modal-field">
+                    <label for="employee_joining_date">Joining Date</label>
+                    <input id="employee_joining_date"
+                           type="date"
+                           name="joining_date"
+                           t-att-value="employee_record.joining_date if employee_record and employee_record.joining_date else ''"/>
+                </div>
+
+                <div class="hr-modal-field">
+                    <label for="employee_type">Employee Type</label>
+                    <select id="employee_type" name="employee_type">
+                        <option value="employee"
+                                t-att-selected="(employee_record and employee_record.employee_type == 'employee') or (not employee_record and employee_defaults.get('employee_type') == 'employee')">
+                            Employee
+                        </option>
+                        <option value="student"
+                                t-att-selected="employee_record and employee_record.employee_type == 'student'">
+                            Student
+                        </option>
+                        <option value="trainee"
+                                t-att-selected="employee_record and employee_record.employee_type == 'trainee'">
+                            Trainee
+                        </option>
+                        <option value="contractor"
+                                t-att-selected="employee_record and employee_record.employee_type == 'contractor'">
+                            Contractor
+                        </option>
+                        <option value="freelance"
+                                t-att-selected="employee_record and employee_record.employee_type == 'freelance'">
+                            Freelance
+                        </option>
+                    </select>
+                </div>
+
+                <div class="hr-modal-field">
+                    <label for="employee_status">Employment Status</label>
+                    <select id="employee_status" name="employment_status">
+                        <option value="active"
+                                t-att-selected="(employee_record and employee_record.employment_status == 'active') or (not employee_record and employee_defaults.get('employment_status', 'active') == 'active')">
+                            Active
+                        </option>
+                        <option value="on_leave"
+                                t-att-selected="employee_record and employee_record.employment_status == 'on_leave'">
+                            On Leave
+                        </option>
+                        <option value="inactive"
+                                t-att-selected="employee_record and employee_record.employment_status == 'inactive'">
+                            Inactive
+                        </option>
+                    </select>
+                </div>
+
+                <!-- PROFESSIONAL CONTACT -->
+                <h3 class="hr-employee-section-title">
+                    2. Professional Contact
+                </h3>
+
+                <div class="hr-modal-field">
+                    <label for="employee_work_email">Work Email</label>
+                    <input id="employee_work_email"
+                           type="email"
+                           name="work_email"
+                           t-att-value="employee_record.work_email if employee_record else ''"
+                           placeholder="employee@company.com"/>
+                </div>
+
+                <div class="hr-modal-field">
+                    <label for="employee_work_phone">Work Phone</label>
+                    <input id="employee_work_phone"
+                           type="tel"
+                           name="work_phone"
+                           t-att-value="employee_record.work_phone if employee_record else ''"
+                           placeholder="Work phone number"/>
+                </div>
+
+                <div class="hr-modal-field">
+                    <label for="employee_mobile_phone">Mobile Phone</label>
+                    <input id="employee_mobile_phone"
+                           type="tel"
+                           name="mobile_phone"
+                           t-att-value="employee_record.mobile_phone if employee_record else ''"
+                           placeholder="Mobile phone number"/>
+                </div>
+
+                <!-- PERSONAL INFORMATION -->
+                <h3 class="hr-employee-section-title">
+                    3. Personal Information
+                </h3>
+
+                <div class="hr-modal-field">
+                    <label for="employee_private_email">Personal Email</label>
+                    <input id="employee_private_email"
+                           type="email"
+                           name="private_email"
+                           t-att-value="employee_record.private_email if employee_record else ''"
+                           placeholder="Personal email"/>
+                </div>
+
+                <div class="hr-modal-field">
+                    <label for="employee_private_phone">Personal Phone</label>
+                    <input id="employee_private_phone"
+                           type="tel"
+                           name="private_phone"
+                           t-att-value="employee_record.private_phone if employee_record else ''"
+                           placeholder="Personal phone"/>
+                </div>
+
+                <div class="hr-modal-field">
+                    <label for="employee_birthday">Date of Birth</label>
+                    <input id="employee_birthday"
+                           type="date"
+                           name="birthday"
+                           t-att-value="employee_record.birthday if employee_record and employee_record.birthday else ''"/>
+                </div>
+
+                <div class="hr-modal-field">
+                    <label for="employee_gender">Gender</label>
+                    <select id="employee_gender" name="gender">
+                        <option value="">Not specified</option>
+                        <option value="male"
+                                t-att-selected="employee_record and employee_record.gender == 'male'">
+                            Male
+                        </option>
+                        <option value="female"
+                                t-att-selected="employee_record and employee_record.gender == 'female'">
+                            Female
+                        </option>
+                        <option value="other"
+                                t-att-selected="employee_record and employee_record.gender == 'other'">
+                            Other
+                        </option>
+                    </select>
+                </div>
+
+                <div class="hr-modal-field">
+                    <label for="employee_marital">Marital Status</label>
+                    <select id="employee_marital" name="marital">
+                        <option value="">Not specified</option>
+                        <option value="single"
+                                t-att-selected="employee_record and employee_record.marital == 'single'">
+                            Single
+                        </option>
+                        <option value="married"
+                                t-att-selected="employee_record and employee_record.marital == 'married'">
+                            Married
+                        </option>
+                        <option value="cohabitant"
+                                t-att-selected="employee_record and employee_record.marital == 'cohabitant'">
+                            Cohabitant
+                        </option>
+                        <option value="widower"
+                                t-att-selected="employee_record and employee_record.marital == 'widower'">
+                            Widower
+                        </option>
+                        <option value="divorced"
+                                t-att-selected="employee_record and employee_record.marital == 'divorced'">
+                            Divorced
+                        </option>
+                    </select>
+                </div>
+
+                <div class="hr-modal-field">
+                    <label for="employee_private_city">City</label>
+                    <input id="employee_private_city"
+                           type="text"
+                           name="private_city"
+                           t-att-value="employee_record.private_city if employee_record else ''"
+                           placeholder="City"/>
+                </div>
+
+                <div class="hr-modal-field">
+                    <label for="employee_private_country">Country</label>
+                    <select id="employee_private_country"
+                            name="private_country_id">
+                        <option value="">Select Country</option>
+                        <option t-foreach="employee_countries"
+                                t-as="country"
+                                t-att-value="country.id"
+                                t-att-selected="employee_record and employee_record.private_country_id.id == country.id">
+                            <t t-esc="country.name"/>
+                        </option>
+                    </select>
+                </div>
+
+                <!-- EDUCATION AND EMERGENCY CONTACT -->
+                <h3 class="hr-employee-section-title">
+                    4. Education &amp; Emergency Contact
+                </h3>
+
+                <div class="hr-modal-field">
+                    <label for="employee_certificate">Education Level</label>
+                    <select id="employee_certificate" name="certificate">
+                        <option value="">Not specified</option>
+                        <option value="graduate"
+                                t-att-selected="employee_record and employee_record.certificate == 'graduate'">
+                            Graduate
+                        </option>
+                        <option value="bachelor"
+                                t-att-selected="employee_record and employee_record.certificate == 'bachelor'">
+                            Bachelor
+                        </option>
+                        <option value="master"
+                                t-att-selected="employee_record and employee_record.certificate == 'master'">
+                            Master
+                        </option>
+                        <option value="doctor"
+                                t-att-selected="employee_record and employee_record.certificate == 'doctor'">
+                            Doctor
+                        </option>
+                        <option value="other"
+                                t-att-selected="employee_record and employee_record.certificate == 'other'">
+                            Other
+                        </option>
+                    </select>
+                </div>
+
+                <div class="hr-modal-field">
+                    <label for="employee_study_field">Field of Study</label>
+                    <input id="employee_study_field"
+                           type="text"
+                           name="study_field"
+                           t-att-value="employee_record.study_field if employee_record else ''"
+                           placeholder="Field of study"/>
+                </div>
+
+                <div class="hr-modal-field hr-employee-field-full">
+                    <label for="employee_study_school">School / University</label>
+                    <input id="employee_study_school"
+                           type="text"
+                           name="study_school"
+                           t-att-value="employee_record.study_school if employee_record else ''"
+                           placeholder="School or university"/>
+                </div>
+
+                <div class="hr-modal-field">
+                    <label for="employee_emergency_contact">Emergency Contact Name</label>
+                    <input id="employee_emergency_contact"
+                           type="text"
+                           name="emergency_contact"
+                           t-att-value="employee_record.emergency_contact if employee_record else ''"
+                           placeholder="Contact person"/>
+                </div>
+
+                <div class="hr-modal-field">
+                    <label for="employee_emergency_phone">Emergency Contact Phone</label>
+                    <input id="employee_emergency_phone"
+                           type="tel"
+                           name="emergency_phone"
+                           t-att-value="employee_record.emergency_phone if employee_record else ''"
+                           placeholder="Emergency phone"/>
+                </div>
+
+            </div>
+
+            <div class="hr-modal-actions">
+                <button type="button"
+                        class="hr-btn hr-btn-secondary"
+                        data-employee-close="form">
+                    Cancel
+                </button>
+
+                <button type="submit" class="hr-btn hr-btn-primary">
+                    <t t-if="employee_record">Save Changes</t>
+                    <t t-else="">Create Employee</t>
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
 
                 <!-- DEPARTMENT CREATE / EDIT MODAL -->
                 <div t-if="section == 'departments'"
@@ -1017,6 +1501,75 @@ body.hr-modal-open {
                         </form>
                     </div>
                 </div>
+
+<!-- EMPLOYEE MODAL JAVASCRIPT -->
+<script type="text/javascript">
+    //<![CDATA[
+    (function () {
+        function initEmployeeModal() {
+            var modal = document.getElementById('employeeCreateModal');
+
+            if (!modal) {
+                return;
+            }
+
+            function openModal() {
+                modal.classList.add('is-open');
+                document.body.classList.add('hr-modal-open');
+            }
+
+            function closeModal() {
+                modal.classList.remove('is-open');
+
+                if (!document.querySelector('.hr-modal-overlay.is-open')) {
+                    document.body.classList.remove('hr-modal-open');
+                }
+            }
+
+            document.addEventListener('click', function (event) {
+                var trigger = event.target.closest('[data-employee-modal]');
+
+                if (trigger) {
+                    var action = trigger.getAttribute('data-employee-modal');
+
+                    if (action === 'create') {
+                        event.preventDefault();
+                        openModal();
+                    }
+                }
+
+                var closeButton = event.target.closest('[data-employee-close]');
+
+                if (closeButton) {
+                    closeModal();
+                }
+
+                if (event.target === modal) {
+                    closeModal();
+                }
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && modal.classList.contains('is-open')) {
+                    closeModal();
+                }
+            });
+
+            var initialModal = modal.getAttribute('data-initial-modal');
+
+            if (initialModal === 'create' || initialModal === 'edit') {
+                openModal();
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initEmployeeModal);
+        } else {
+            initEmployeeModal();
+        }
+    })();
+    //]]>
+</script>
 
                 <!-- DEPARTMENT MODAL JAVASCRIPT -->
                 <script type="text/javascript">

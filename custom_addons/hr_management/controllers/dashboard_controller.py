@@ -536,7 +536,223 @@ class HRDashboardController(http.Controller):
     # =====================================================
     # DELETE RECORD - SHARED BY ALL SECTIONS
     # =====================================================
+       # =====================================================
+    # SAVE EMPLOYEE
+    # =====================================================
 
+    @http.route(
+        '/hr_management/employees/save',
+        type='http',
+        auth='user',
+        methods=['POST'],
+        website=True,
+        csrf=True
+    )
+    def save_employee(self, **post):
+
+        Employee = request.env['hr.employee']
+
+        def redirect_error(error, employee_id=0):
+            if employee_id:
+                return request.redirect(
+                    '/hr_management/employees?modal=edit'
+                    '&employee_id=%s&error=%s'
+                    % (employee_id, error)
+                )
+
+            return request.redirect(
+                '/hr_management/employees?modal=create&error=%s'
+                % error
+            )
+
+        try:
+            employee_id = int(post.get('employee_id') or 0)
+
+            def get_id(field_name):
+                value = (post.get(field_name) or '').strip()
+                return int(value) if value else False
+
+            department_id = get_id('department_id')
+            job_id = get_id('job_id')
+            parent_id = get_id('parent_id')
+            coach_id = get_id('coach_id')
+            company_id = get_id('company_id')
+            country_id = get_id('private_country_id')
+
+        except (TypeError, ValueError):
+            return redirect_error('invalid')
+
+        if employee_id < 0:
+            return request.not_found()
+
+        name = (post.get('name') or '').strip()
+
+        if not name:
+            return redirect_error('required', employee_id)
+
+        # Validate the selected related records.
+        relations = [
+            ('hr.department', department_id),
+            ('hr.job', job_id),
+            ('hr.employee', parent_id),
+            ('hr.employee', coach_id),
+            ('res.company', company_id),
+            ('res.country', country_id),
+        ]
+
+        for model_name, record_id in relations:
+            if record_id:
+                related_record = request.env[model_name].browse(
+                    record_id
+                ).exists()
+
+                if not related_record:
+                    return redirect_error('invalid', employee_id)
+
+        # Validate selection fields.
+        employee_type = post.get('employee_type') or 'employee'
+        employment_status = (
+            post.get('employment_status') or 'active'
+        )
+        gender = post.get('gender') or False
+        marital = post.get('marital') or False
+        certificate = post.get('certificate') or False
+
+        allowed_employee_types = {
+            'employee', 'student', 'trainee',
+            'contractor', 'freelance',
+        }
+
+        allowed_statuses = {
+            'active', 'on_leave', 'inactive',
+        }
+
+        allowed_genders = {
+            'male', 'female', 'other',
+        }
+
+        allowed_marital = {
+            'single', 'married', 'cohabitant',
+            'widower', 'divorced',
+        }
+
+        allowed_certificates = {
+            'graduate', 'bachelor', 'master',
+            'doctor', 'other',
+        }
+
+        if (
+            employee_type not in allowed_employee_types
+            or employment_status not in allowed_statuses
+            or (gender and gender not in allowed_genders)
+            or (marital and marital not in allowed_marital)
+            or (
+                certificate
+                and certificate not in allowed_certificates
+            )
+        ):
+            return redirect_error('invalid', employee_id)
+
+        # Validate date fields.
+        joining_date = (post.get('joining_date') or '').strip()
+        birthday = (post.get('birthday') or '').strip()
+
+        try:
+            if joining_date:
+                datetime.strptime(joining_date, '%Y-%m-%d')
+
+            if birthday:
+                datetime.strptime(birthday, '%Y-%m-%d')
+
+        except ValueError:
+            return redirect_error('invalid', employee_id)
+
+        values = {
+            # Professional information
+            'name': name,
+            'job_id': job_id,
+            'department_id': department_id,
+            'parent_id': parent_id,
+            'coach_id': coach_id,
+            'company_id': company_id or False,
+            'joining_date': joining_date or False,
+            'employment_status': employment_status,
+            'employee_type': employee_type,
+
+            # Professional contact
+            'work_email': (
+                post.get('work_email') or ''
+            ).strip() or False,
+            'work_phone': (
+                post.get('work_phone') or ''
+            ).strip() or False,
+            'mobile_phone': (
+                post.get('mobile_phone') or ''
+            ).strip() or False,
+
+            # Personal information
+            'private_email': (
+                post.get('private_email') or ''
+            ).strip() or False,
+            'private_phone': (
+                post.get('private_phone') or ''
+            ).strip() or False,
+            'birthday': birthday or False,
+            'gender': gender or False,
+            'marital': marital or False,
+            'private_city': (
+                post.get('private_city') or ''
+            ).strip() or False,
+            'private_country_id': country_id or False,
+
+            # Education
+            'certificate': certificate or False,
+            'study_field': (
+                post.get('study_field') or ''
+            ).strip() or False,
+            'study_school': (
+                post.get('study_school') or ''
+            ).strip() or False,
+
+            # Emergency contact
+            'emergency_contact': (
+                post.get('emergency_contact') or ''
+            ).strip() or False,
+            'emergency_phone': (
+                post.get('emergency_phone') or ''
+            ).strip() or False,
+        }
+
+        if employee_id:
+            employee = Employee.browse(employee_id).exists()
+
+            if not employee:
+                return request.not_found()
+
+            employee.check_access_rights('write')
+            employee.check_access_rule('write')
+
+            employee.write(values)
+
+        else:
+            Employee.check_access_rights('create')
+
+            defaults = Employee.default_get([
+                'company_id',
+                'employee_type',
+                'employment_status',
+            ])
+
+            if not values.get('company_id'):
+                values['company_id'] = defaults.get('company_id')
+
+            employee = Employee.create(values)
+
+        return request.redirect(
+            '/hr_management/employees?modal=edit'
+            '&employee_id=%s&success=1'
+            % employee.id
+        )
     @http.route(
         '/hr_management/<string:section>/delete',
         type='http',
@@ -621,7 +837,65 @@ class HRDashboardController(http.Controller):
             'model_name': config['model'],
         }
 
-        
+        # Employee modal data
+        if section == 'employees':
+
+            Employee = request.env['hr.employee']
+            employee_id = kwargs.get('employee_id')
+            employee = False
+
+            employee_modal = kwargs.get('modal', '')
+
+            if employee_id and employee_modal in ('edit', 'view'):
+                try:
+                    employee_id = int(employee_id)
+                except (TypeError, ValueError):
+                    return request.not_found()
+
+                if employee_id <= 0:
+                    return request.not_found()
+
+                employee = Employee.browse(employee_id).exists()
+
+                if not employee:
+                    return request.not_found()
+
+                access_mode = 'write' if employee_modal == 'edit' else 'read'
+                employee.check_access_rights(access_mode)
+                employee.check_access_rule(access_mode)
+
+            elif employee_modal == 'create':
+                Employee.check_access_rights('create')
+
+            defaults = Employee.default_get([
+                'employee_type',
+                'company_id',
+                'employment_status',
+            ])
+
+            values.update({
+                'employee_record': employee,
+                'employee_modal': employee_modal,
+                'employee_error': kwargs.get('error', ''),
+                'employee_success': kwargs.get('success', ''),
+                'employee_jobs': request.env['hr.job'].search(
+                    [], order='name asc'
+                ),
+                'employee_departments': request.env['hr.department'].search(
+                    [], order='name asc'
+                ),
+                'employee_companies': request.env['res.company'].search(
+                    [], order='name asc'
+                ),
+                'employee_people': Employee.search(
+                    [('active', '=', True)],
+                    order='name asc'
+                ),
+                'employee_countries': request.env['res.country'].search(
+                    [], order='name asc'
+                ),
+                'employee_defaults': defaults,
+            })
         # Department modal data
         if section == 'departments':
 
